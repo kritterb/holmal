@@ -1,0 +1,35 @@
+{
+  "shoppingList": {
+    "title": "Shopping list",
+    "openCount": {
+      "one": "1 item left",
+      "other": "{{ count }} items left"
+    },
+    "openItemsLabel": "Open items",
+    "empty": {
+      "title": "All done",
+      "hint": "Need something? Just type it below."
+    },
+    "doneHeading": "Done ({{ count }})"
+  },
+  "addItem": {
+    "placeholder": "What do you need?",
+    "inputLabel": "Add item",
+    "submit": "Add",
+    "suggestions": "Suggestions"
+  },
+  "item": {
+    "checkOff": "Check off {{ name }}",
+    "reopen": "Put {{ name }} back on the list",
+    "edit": "Edit {{ name }}",
+    "editInput": "Edit text",
+    "delete": "Delete {{ name }}"
+  },
+  "toast": {
+    "added": "{{ name }} added",
+    "putBack": "{{ name }} is back on the list",
+    "alreadyOnList": "{{ name }} is already on the list",
+    "deleted": "{{ name }} deleted",
+    "undo": "Undo"
+  }
+}

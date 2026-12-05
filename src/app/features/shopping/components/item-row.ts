@@ -8,6 +8,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { ShoppingItem } from '../shopping-item';
 import { SwipeToDelete } from './swipe-to-delete';
 
@@ -23,7 +24,7 @@ const TRASH_ICON_PATH =
  */
 @Component({
   selector: 'app-item-row',
-  imports: [SwipeToDelete],
+  imports: [SwipeToDelete, TranslocoPipe],
   template: `
     <div
       class="relative flex min-h-14 items-center overflow-hidden rounded-2xl"
@@ -35,7 +36,7 @@ const TRASH_ICON_PATH =
         <input
           #nameInput
           class="min-w-0 flex-1 bg-transparent py-3 pl-[3.25rem] text-[17px] outline-none focus-visible:outline-none"
-          aria-label="Text bearbeiten"
+          [attr.aria-label]="'item.editInput' | transloco"
           enterkeyhint="done"
           [value]="item().name"
           (keydown.enter)="saveName(nameInput.value)"
@@ -45,7 +46,7 @@ const TRASH_ICON_PATH =
         <button
           type="button"
           class="grid size-14 shrink-0 place-items-center text-danger"
-          [attr.aria-label]="item().name + ' löschen'"
+          [attr.aria-label]="'item.delete' | transloco: { name: item().name }"
           (pointerdown)="keepFocusOnInput($event)"
           (click)="removed.emit()"
         >
@@ -89,7 +90,7 @@ const TRASH_ICON_PATH =
             type="button"
             class="flex min-h-14 flex-1 items-center gap-3.5 py-3 pl-4 text-left"
             [attr.aria-label]="
-              item().isDone ? item().name + ' wieder auf die Liste' : item().name + ' abhaken'
+              (item().isDone ? 'item.reopen' : 'item.checkOff') | transloco: { name: item().name }
             "
             (click)="doneToggled.emit()"
           >
@@ -122,7 +123,7 @@ const TRASH_ICON_PATH =
           <button
             type="button"
             class="grid size-14 shrink-0 place-items-center text-ink-muted"
-            [attr.aria-label]="item().name + ' bearbeiten'"
+            [attr.aria-label]="'item.edit' | transloco: { name: item().name }"
             (click)="startEditing()"
           >
             <svg

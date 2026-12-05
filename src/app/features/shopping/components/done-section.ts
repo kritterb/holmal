@@ -1,4 +1,5 @@
 import { Component, input, output, signal } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { ShoppingItem } from '../shopping-item';
 import { ItemRow } from './item-row';
 
@@ -8,7 +9,7 @@ import { ItemRow } from './item-row';
  */
 @Component({
   selector: 'app-done-section',
-  imports: [ItemRow],
+  imports: [ItemRow, TranslocoPipe],
   template: `
     <section class="pt-6">
       <h2>
@@ -19,7 +20,7 @@ import { ItemRow } from './item-row';
           [attr.aria-expanded]="isExpanded()"
           (click)="isExpanded.set(!isExpanded())"
         >
-          Erledigt ({{ items().length }})
+          {{ 'shoppingList.doneHeading' | transloco: { count: items().length } }}
           <svg
             class="size-4 transition-transform"
             [class.-rotate-90]="!isExpanded()"
