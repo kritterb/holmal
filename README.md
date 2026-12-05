@@ -8,8 +8,13 @@ Shared shopping list for households, with weekly meal planning to come.
 npm install
 npm run start:mock      # App mit Beispieldaten (localStorage), http://localhost:4200
 npm run start:mock:lan  # dasselbe, im WLAN erreichbar – zum Testen auf dem Handy
+npm run preview         # Produktions-Build mit Service Worker, http://localhost:8080
 npm test                # Unit-Tests (Vitest)
 ```
+
+Der Service Worker (Offline, Installation) läuft nur im Produktions-Build, also mit `npm run preview`, nicht mit `ng serve`.
+
+Texte liegen in `src/i18n/de.json` und `src/i18n/en.json`. Die Sprache richtet sich nach der Einstellung des Geräts (Fallback: Deutsch).
 
 Im Mock-Modus liegen die Daten nur im Browser. Zurücksetzen: localStorage-Eintrag `holmal.mock.items` löschen.
 

@@ -2,19 +2,19 @@
   <header
     class="sticky top-0 z-10 bg-canvas/85 px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-3 backdrop-blur-lg"
   >
-    <h1 class="text-[28px] font-bold tracking-tight">Einkaufsliste</h1>
+    <h1 class="text-[28px] font-bold tracking-tight">{{ 'shoppingList.title' | transloco }}</h1>
     <p class="text-sm text-ink-muted">
       @if (store.openItems().length === 1) {
-        1 Artikel offen
+        {{ 'shoppingList.openCount.one' | transloco }}
       } @else {
-        {{ store.openItems().length }} Artikel offen
+        {{ 'shoppingList.openCount.other' | transloco: { count: store.openItems().length } }}
       }
     </p>
   </header>
 
   <main class="flex-1 px-3 pt-2 pb-8">
     @if (store.isLoaded()) {
-      <ul class="space-y-1.5" aria-label="Offene Artikel">
+      <ul class="space-y-1.5" [attr.aria-label]="'shoppingList.openItemsLabel' | transloco">
         @for (item of store.openItems(); track item.id) {
           <li animate.enter="item-enter" animate.leave="item-leave">
             <app-item-row
@@ -27,8 +27,8 @@
         } @empty {
           <li class="px-6 pt-20 text-center">
             <p class="text-4xl" aria-hidden="true">🧺</p>
-            <p class="mt-4 text-lg font-semibold">Alles erledigt</p>
-            <p class="mt-1 text-ink-muted">Was fehlt? Einfach unten eintippen.</p>
+            <p class="mt-4 text-lg font-semibold">{{ 'shoppingList.empty.title' | transloco }}</p>
+            <p class="mt-1 text-ink-muted">{{ 'shoppingList.empty.hint' | transloco }}</p>
           </li>
         }
       </ul>

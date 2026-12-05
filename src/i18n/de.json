@@ -1,0 +1,35 @@
+{
+  "shoppingList": {
+    "title": "Einkaufsliste",
+    "openCount": {
+      "one": "1 Artikel offen",
+      "other": "{{ count }} Artikel offen"
+    },
+    "openItemsLabel": "Offene Artikel",
+    "empty": {
+      "title": "Alles erledigt",
+      "hint": "Was fehlt? Einfach unten eintippen."
+    },
+    "doneHeading": "Erledigt ({{ count }})"
+  },
+  "addItem": {
+    "placeholder": "Was fehlt?",
+    "inputLabel": "Artikel hinzufügen",
+    "submit": "Hinzufügen",
+    "suggestions": "Vorschläge"
+  },
+  "item": {
+    "checkOff": "{{ name }} abhaken",
+    "reopen": "{{ name }} wieder auf die Liste",
+    "edit": "{{ name }} bearbeiten",
+    "editInput": "Text bearbeiten",
+    "delete": "{{ name }} löschen"
+  },
+  "toast": {
+    "added": "{{ name }} hinzugefügt",
+    "putBack": "{{ name }} wieder auf der Liste",
+    "alreadyOnList": "{{ name }} steht schon drauf",
+    "deleted": "{{ name }} gelöscht",
+    "undo": "Rückgängig"
+  }
+}

@@ -1,4 +1,5 @@
 import { Component, ElementRef, input, model, output, viewChild } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 /**
  * Input pinned to the bottom of the screen (easy to reach with the thumb).
@@ -7,10 +8,14 @@ import { Component, ElementRef, input, model, output, viewChild } from '@angular
  */
 @Component({
   selector: 'app-add-item-bar',
+  imports: [TranslocoPipe],
   template: `
     <form class="border-t border-line px-3 pt-2" (submit)="submitText($event)">
       @if (suggestions().length > 0) {
-        <ul class="-mx-3 mb-2 flex gap-2 overflow-x-auto px-3" aria-label="Vorschläge">
+        <ul
+          class="-mx-3 mb-2 flex gap-2 overflow-x-auto px-3"
+          [attr.aria-label]="'addItem.suggestions' | transloco"
+        >
           @for (suggestion of suggestions(); track suggestion) {
             <li class="shrink-0">
               <button
@@ -30,8 +35,8 @@ import { Component, ElementRef, input, model, output, viewChild } from '@angular
         <input
           #textInput
           class="h-12 flex-1 rounded-full bg-surface px-5 text-[16px] outline-none focus-visible:outline-none placeholder:text-ink-muted focus-visible:ring-2 focus-visible:ring-accent"
-          placeholder="Was fehlt?"
-          aria-label="Artikel hinzufügen"
+          [placeholder]="'addItem.placeholder' | transloco"
+          [attr.aria-label]="'addItem.inputLabel' | transloco"
           autocomplete="off"
           autocapitalize="sentences"
           enterkeyhint="send"
@@ -41,7 +46,7 @@ import { Component, ElementRef, input, model, output, viewChild } from '@angular
         <button
           type="submit"
           class="grid size-12 shrink-0 place-items-center rounded-full bg-accent text-accent-ink transition-colors disabled:bg-surface-raised disabled:text-ink-muted"
-          aria-label="Hinzufügen"
+          [attr.aria-label]="'addItem.submit' | transloco"
           [disabled]="!text().trim()"
           (pointerdown)="keepKeyboardOpen($event)"
         >
