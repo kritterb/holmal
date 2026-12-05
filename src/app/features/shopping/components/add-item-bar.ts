@@ -1,0 +1,94 @@
+import { Component, ElementRef, input, model, output, viewChild } from '@angular/core';
+
+/**
+ * Input pinned to the bottom of the screen (easy to reach with the thumb).
+ * Suggestions appear above it while typing. The keyboard stays open after
+ * adding, so several items can be entered in a row.
+ */
+@Component({
+  selector: 'app-add-item-bar',
+  template: `
+    <form class="border-t border-line px-3 pt-2" (submit)="submitText($event)">
+      @if (suggestions().length > 0) {
+        <ul class="-mx-3 mb-2 flex gap-2 overflow-x-auto px-3" aria-label="Vorschläge">
+          @for (suggestion of suggestions(); track suggestion) {
+            <li class="shrink-0">
+              <button
+                type="button"
+                class="rounded-full bg-surface-raised px-3.5 py-2 text-[15px]"
+                (pointerdown)="keepKeyboardOpen($event)"
+                (click)="pickSuggestion(suggestion)"
+              >
+                {{ suggestion }}
+              </button>
+            </li>
+          }
+        </ul>
+      }
+
+      <div class="flex items-center gap-2">
+        <input
+          #textInput
+          class="h-12 flex-1 rounded-full bg-surface px-5 text-[16px] outline-none focus-visible:outline-none placeholder:text-ink-muted focus-visible:ring-2 focus-visible:ring-accent"
+          placeholder="Was fehlt?"
+          aria-label="Artikel hinzufügen"
+          autocomplete="off"
+          autocapitalize="sentences"
+          enterkeyhint="send"
+          [value]="text()"
+          (input)="text.set(textInput.value)"
+        />
+        <button
+          type="submit"
+          class="grid size-12 shrink-0 place-items-center rounded-full bg-accent text-accent-ink transition-colors disabled:bg-surface-raised disabled:text-ink-muted"
+          aria-label="Hinzufügen"
+          [disabled]="!text().trim()"
+          (pointerdown)="keepKeyboardOpen($event)"
+        >
+          <svg
+            class="size-6"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            aria-hidden="true"
+          >
+            <path stroke-linecap="round" d="M12 5v14M5 12h14" />
+          </svg>
+        </button>
+      </div>
+    </form>
+  `,
+  host: { class: 'block bg-canvas pb-[max(0.5rem,env(safe-area-inset-bottom))]' },
+})
+export class AddItemBar {
+  readonly text = model('');
+  readonly suggestions = input<string[]>([]);
+
+  readonly itemSubmitted = output<string>();
+
+  private readonly textInput = viewChild.required<ElementRef<HTMLInputElement>>('textInput');
+
+  protected submitText(event: Event): void {
+    event.preventDefault();
+    this.submit(this.text());
+  }
+
+  protected pickSuggestion(suggestion: string): void {
+    this.submit(suggestion);
+  }
+
+  /** Buttons would otherwise take the focus away from the input and close the keyboard. */
+  protected keepKeyboardOpen(event: PointerEvent): void {
+    event.preventDefault();
+  }
+
+  private submit(itemText: string): void {
+    if (!itemText.trim()) {
+      return;
+    }
+    this.itemSubmitted.emit(itemText);
+    this.text.set('');
+    this.textInput().nativeElement.focus();
+  }
+}

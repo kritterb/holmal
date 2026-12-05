@@ -1,0 +1,63 @@
+<div class="mx-auto flex min-h-dvh max-w-xl flex-col">
+  <header
+    class="sticky top-0 z-10 bg-canvas/85 px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-3 backdrop-blur-lg"
+  >
+    <h1 class="text-[28px] font-bold tracking-tight">Einkaufsliste</h1>
+    <p class="text-sm text-ink-muted">
+      @if (store.openItems().length === 1) {
+        1 Artikel offen
+      } @else {
+        {{ store.openItems().length }} Artikel offen
+      }
+    </p>
+  </header>
+
+  <main class="flex-1 px-3 pt-2 pb-8">
+    @if (store.isLoaded()) {
+      <ul class="space-y-1.5" aria-label="Offene Artikel">
+        @for (item of store.openItems(); track item.id) {
+          <li animate.enter="item-enter" animate.leave="item-leave">
+            <app-item-row
+              [item]="item"
+              (doneToggled)="store.toggleDone(item.id)"
+              (renamed)="store.renameItem(item.id, $event)"
+              (removed)="removeItem(item)"
+            />
+          </li>
+        } @empty {
+          <li class="px-6 pt-20 text-center">
+            <p class="text-4xl" aria-hidden="true">🧺</p>
+            <p class="mt-4 text-lg font-semibold">Alles erledigt</p>
+            <p class="mt-1 text-ink-muted">Was fehlt? Einfach unten eintippen.</p>
+          </li>
+        }
+      </ul>
+
+      @if (store.doneItems().length > 0) {
+        <app-done-section
+          [items]="store.doneItems()"
+          (itemReopened)="store.toggleDone($event)"
+          (itemRenamed)="store.renameItem($event.itemId, $event.newName)"
+          (itemRemoved)="removeItem($event)"
+        />
+      }
+    }
+  </main>
+
+  <div class="sticky bottom-0 z-10">
+    @if (toast(); as currentToast) {
+      <app-undo-toast
+        class="mx-3 mb-2 block"
+        animate.enter="toast-enter"
+        [message]="currentToast.message"
+        [canUndo]="currentToast.canUndo"
+        (undo)="undo()"
+      />
+    }
+    <app-add-item-bar
+      [(text)]="newItemText"
+      [suggestions]="suggestions()"
+      (itemSubmitted)="addItem($event)"
+    />
+  </div>
+</div>
