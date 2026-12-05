@@ -71,5 +71,10 @@
     "shareMessage": "Join our household on holmal! Invite code: {{ code }}",
     "signedInAs": "Logged in as {{ email }}",
     "signOut": "Log out"
+  },
+  "loadError": {
+    "title": "Could not load your data",
+    "hint": "Check your internet connection and try again.",
+    "retry": "Try again"
   }
 }

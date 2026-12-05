@@ -33,5 +33,11 @@ export const routes: Routes = [
       },
     ],
   },
+  {
+    path: 'error',
+    title: 'holmal',
+    loadComponent: () =>
+      import('./features/errors/load-error-page').then((module) => module.LoadErrorPage),
+  },
   { path: '**', redirectTo: '' },
 ];
