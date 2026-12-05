@@ -18,6 +18,17 @@ Texte liegen in `src/i18n/de.json` und `src/i18n/en.json`. Die Sprache richtet s
 
 Im Mock-Modus liegen die Daten nur im Browser. Zurücksetzen: localStorage-Eintrag `holmal.mock.items` löschen.
 
+## Backend (Supabase)
+
+`npm start` und `npm run preview` nutzen das Supabase-Projekt, `npm run start:mock` läuft komplett ohne Backend.
+
+- Datenbankschema: `supabase/migrations/` (Haushalte → Listen → Artikel, mit Row Level Security)
+- Auth-Einstellungen: `supabase/config.jsonc` (Registrierung aus, Login per E-Mail-Code)
+- Neue Migration einspielen: `supabase db push --remote`
+- TypeScript-Typen neu erzeugen: `supabase gen types --lang typescript --linked > src/app/core/supabase/database.types.ts`
+
+**Neue Person freischalten:** Supabase-Dashboard → Authentication → Users → _Add user_ → _Create new user_ (E-Mail eintragen, „Auto Confirm User“ an). Danach kann sie sich in der App mit einem Code anmelden und mit dem Einladungscode eurem Haushalt beitreten.
+
 ## Angular CLI
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
