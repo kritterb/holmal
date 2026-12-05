@@ -1,6 +1,5 @@
 {
   "shoppingList": {
-    "title": "Einkaufsliste",
     "openCount": {
       "one": "1 Artikel offen",
       "other": "{{ count }} Artikel offen"
@@ -30,6 +29,47 @@
     "putBack": "{{ name }} wieder auf der Liste",
     "alreadyOnList": "{{ name }} steht schon drauf",
     "deleted": "{{ name }} gelöscht",
-    "undo": "Rückgängig"
+    "undo": "Rückgängig",
+    "syncFailed": "Nicht gespeichert – keine Verbindung?"
+  },
+  "auth": {
+    "tagline": "Eure gemeinsame Einkaufsliste",
+    "emailLabel": "E-Mail-Adresse",
+    "sendCode": "Code senden",
+    "codeSentTo": "Wir haben dir einen 6-stelligen Code an {{ email }} geschickt.",
+    "codeLabel": "Code aus der E-Mail",
+    "verify": "Anmelden",
+    "otherEmail": "Andere E-Mail-Adresse",
+    "resendCode": "Code erneut senden",
+    "errors": {
+      "unknownEmail": "Diese E-Mail-Adresse ist für holmal nicht freigeschaltet.",
+      "rateLimited": "Zu viele Versuche. Bitte warte einen Moment.",
+      "wrongCode": "Der Code stimmt nicht oder ist abgelaufen.",
+      "failed": "Das hat nicht geklappt. Bitte versuch es noch einmal."
+    }
+  },
+  "setup": {
+    "title": "Willkommen bei holmal",
+    "intro": "Leg einen Haushalt an oder tritt mit einem Einladungscode bei.",
+    "createHeading": "Neuer Haushalt",
+    "householdNameLabel": "Name des Haushalts",
+    "householdNamePlaceholder": "z. B. Familie Müller",
+    "create": "Haushalt anlegen",
+    "joinHeading": "Einladung bekommen?",
+    "inviteCodeLabel": "Einladungscode",
+    "join": "Beitreten",
+    "unknownCode": "Diesen Einladungscode gibt es nicht.",
+    "failed": "Das hat nicht geklappt. Bitte versuch es noch einmal.",
+    "firstListName": "Einkaufsliste"
+  },
+  "household": {
+    "menuLabel": "Haushalt und Konto",
+    "inviteHeading": "Familie einladen",
+    "inviteHint": "Wer diesen Code eingibt, sieht und bearbeitet eure Listen.",
+    "shareCode": "Code teilen",
+    "copied": "Kopiert",
+    "shareMessage": "Komm in unseren Haushalt bei holmal! Einladungscode: {{ code }}",
+    "signedInAs": "Angemeldet als {{ email }}",
+    "signOut": "Abmelden"
   }
 }

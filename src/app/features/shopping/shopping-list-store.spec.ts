@@ -1,9 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { ShoppingRepository } from './data/shopping-repository';
+import { RemoteItemChange, ShoppingRepository, StopWatching } from './data/shopping-repository';
 import { ShoppingItem } from './shopping-item';
 import { ShoppingListStore } from './shopping-list-store';
 
 class InMemoryShoppingRepository extends ShoppingRepository {
+  private reportRemoteChange?: (change: RemoteItemChange) => void;
+
   constructor(private readonly initialItems: ShoppingItem[]) {
     super();
   }
@@ -12,16 +14,26 @@ class InMemoryShoppingRepository extends ShoppingRepository {
   }
   async saveItem(): Promise<void> {}
   async deleteItem(): Promise<void> {}
+  watchChanges(_listId: string, onChange: (change: RemoteItemChange) => void): StopWatching {
+    this.reportRemoteChange = onChange;
+    return () => (this.reportRemoteChange = undefined);
+  }
+
+  /** Simulates another family member changing the list. */
+  simulateRemoteChange(change: RemoteItemChange): void {
+    this.reportRemoteChange?.(change);
+  }
 }
 
+let repository: InMemoryShoppingRepository;
+
 async function createStore(initialItems: ShoppingItem[] = []): Promise<ShoppingListStore> {
+  repository = new InMemoryShoppingRepository(initialItems);
   TestBed.configureTestingModule({
-    providers: [
-      { provide: ShoppingRepository, useValue: new InMemoryShoppingRepository(initialItems) },
-    ],
+    providers: [{ provide: ShoppingRepository, useValue: repository }],
   });
   const store = TestBed.inject(ShoppingListStore);
-  await Promise.resolve(); // let loadItems() finish
+  await store.openList('list-1');
   return store;
 }
 
@@ -94,5 +106,18 @@ describe('ShoppingListStore', () => {
 
     expect(suggestions[0]).toBe('Mangos');
     expect(suggestions).not.toContain('Milch');
+  });
+
+  it('merges changes made by others', async () => {
+    const store = await createStore([boughtItem('Butter')]);
+
+    repository.simulateRemoteChange({
+      kind: 'saved',
+      item: { id: 'id-Brot', name: 'Brot', isDone: false, updatedAt: 1 },
+    });
+    repository.simulateRemoteChange({ kind: 'deleted', itemId: 'id-Butter' });
+
+    expect(store.openItems().map((item) => item.name)).toEqual(['Brot']);
+    expect(store.doneItems()).toEqual([]);
   });
 });

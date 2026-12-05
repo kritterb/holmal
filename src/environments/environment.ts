@@ -1,6 +1,9 @@
 import { Environment } from './environment.model';
 
-// Until Supabase is connected, the default build also runs on mock data.
 export const environment: Environment = {
-  dataSource: 'mock',
+  dataSource: 'supabase',
+  supabase: {
+    url: 'https://uedhloqwlxhiygxxsysx.supabase.co',
+    publishableKey: 'sb_publishable_k9My0mxxyr84CKdm_2RRkA_Qji07WyM',
+  },
 };

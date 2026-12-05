@@ -39,6 +39,47 @@ button {
   }
 }
 
+/* Shared form controls, e.g. on the login and setup pages. */
+@layer components {
+  .text-field {
+    width: 100%;
+    height: 3rem;
+    border-radius: 0.875rem;
+    background: var(--color-surface);
+    padding: 0 1rem;
+    font-size: 16px; /* prevents iOS from zooming into the field */
+    color: var(--color-ink);
+  }
+  .text-field::placeholder {
+    color: var(--color-ink-muted);
+  }
+  .text-field:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--color-accent);
+  }
+
+  .primary-button {
+    display: flex;
+    width: 100%;
+    height: 3rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.875rem;
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+    font-weight: 600;
+  }
+  .primary-button:disabled {
+    opacity: 0.5;
+  }
+
+  .text-button {
+    padding: 0.5rem;
+    color: var(--color-accent);
+    font-weight: 500;
+  }
+}
+
 /* List animations, used via animate.enter / animate.leave in templates. */
 .item-enter {
   animation: slide-in 180ms ease-out;

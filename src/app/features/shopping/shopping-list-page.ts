@@ -1,5 +1,8 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { HouseholdMenu } from '../household/components/household-menu';
+import { HouseholdStore } from '../household/household-store';
 import { AddItemBar } from './components/add-item-bar';
 import { DoneSection } from './components/done-section';
 import { ItemRow } from './components/item-row';
@@ -26,11 +29,12 @@ const TOAST_KEY_BY_OUTCOME: Record<AddOutcome, string> = {
  */
 @Component({
   selector: 'app-shopping-list-page',
-  imports: [AddItemBar, DoneSection, ItemRow, TranslocoPipe, UndoToast],
+  imports: [AddItemBar, DoneSection, HouseholdMenu, ItemRow, TranslocoPipe, UndoToast],
   templateUrl: './shopping-list-page.html',
 })
 export class ShoppingListPage {
   protected readonly store = inject(ShoppingListStore);
+  protected readonly activeList = inject(HouseholdStore).activeList;
   private readonly transloco = inject(TranslocoService);
 
   protected readonly newItemText = signal('');
@@ -38,6 +42,19 @@ export class ShoppingListPage {
   protected readonly toast = signal<Toast | null>(null);
 
   private toastTimer?: ReturnType<typeof setTimeout>;
+
+  constructor() {
+    effect(() => {
+      const list = this.activeList();
+      if (list) {
+        void this.store.openList(list.id);
+      }
+    });
+
+    this.store.syncFailed
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.showToast(this.transloco.translate('toast.syncFailed'), false));
+  }
 
   protected addItem(text: string): void {
     const result = this.store.addItem(text);

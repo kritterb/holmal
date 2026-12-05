@@ -1,6 +1,7 @@
-import { computed, inject, Service, signal } from '@angular/core';
+import { computed, DOCUMENT, inject, Service, signal } from '@angular/core';
+import { Subject } from 'rxjs';
 import { COMMON_ITEMS } from './common-items';
-import { ShoppingRepository } from './data/shopping-repository';
+import { RemoteItemChange, ShoppingRepository, StopWatching } from './data/shopping-repository';
 import { normalizeItemName, ShoppingItem } from './shopping-item';
 
 export type AddOutcome = 'added' | 'put-back' | 'already-on-list';
@@ -19,15 +20,23 @@ interface ItemChange {
 const SUGGESTION_LIMIT = 6;
 
 /**
- * State of the shopping list. Changes show up in the UI immediately
- * and are saved to the repository in the background (optimistic updates).
+ * State of the shopping list that is currently open.
+ * - Own changes show up immediately and are saved in the background (optimistic updates).
+ * - Changes by others arrive live and are merged in.
+ * - When the app comes back to the foreground or online, the list is reloaded,
+ *   in case live updates were missed in the meantime.
  */
 @Service()
 export class ShoppingListStore {
   private readonly repository = inject(ShoppingRepository);
+  private readonly document = inject(DOCUMENT);
 
   private readonly items = signal<ShoppingItem[]>([]);
   private readonly lastChange = signal<ItemChange | null>(null);
+  private readonly syncFailedEvents = new Subject<void>();
+
+  private openListId: string | null = null;
+  private stopWatchingChanges?: StopWatching;
 
   readonly isLoaded = signal(false);
 
@@ -41,8 +50,39 @@ export class ShoppingListStore {
       .sort((a, b) => b.updatedAt - a.updatedAt),
   );
 
+  /** Emits when loading or saving failed, e.g. because the phone is offline. */
+  readonly syncFailed = this.syncFailedEvents.asObservable();
+
   constructor() {
-    void this.loadItems();
+    const window = this.document.defaultView;
+    window?.addEventListener('online', () => void this.reload());
+    this.document.addEventListener('visibilitychange', () => {
+      if (this.document.visibilityState === 'visible') {
+        void this.reload();
+      }
+    });
+  }
+
+  /** Shows the given list: loads its items and starts listening for changes by others. */
+  async openList(listId: string): Promise<void> {
+    if (listId === this.openListId) {
+      return;
+    }
+    this.closeList();
+    this.openListId = listId;
+    this.stopWatchingChanges = this.repository.watchChanges(listId, (change) =>
+      this.applyRemoteChange(change),
+    );
+    await this.reload();
+  }
+
+  closeList(): void {
+    this.stopWatchingChanges?.();
+    this.stopWatchingChanges = undefined;
+    this.openListId = null;
+    this.items.set([]);
+    this.lastChange.set(null);
+    this.isLoaded.set(false);
   }
 
   /**
@@ -121,9 +161,28 @@ export class ShoppingListStore {
     return [...startsWithSearch, ...containsSearch].slice(0, SUGGESTION_LIMIT);
   }
 
-  private async loadItems(): Promise<void> {
-    this.items.set(await this.repository.loadItems());
-    this.isLoaded.set(true);
+  private async reload(): Promise<void> {
+    const listId = this.openListId;
+    if (!listId) {
+      return;
+    }
+    try {
+      const items = await this.repository.loadItems(listId);
+      if (listId === this.openListId) {
+        this.items.set(items);
+        this.isLoaded.set(true);
+      }
+    } catch {
+      this.syncFailedEvents.next();
+    }
+  }
+
+  private applyRemoteChange(change: RemoteItemChange): void {
+    if (change.kind === 'saved') {
+      this.items.update((items) => upsert(items, change.item));
+    } else {
+      this.items.update((items) => items.filter((item) => item.id !== change.itemId));
+    }
   }
 
   private changeItem(itemId: string, change: (item: ShoppingItem) => ShoppingItem): void {
@@ -136,18 +195,26 @@ export class ShoppingListStore {
   /** Applies a change to the UI state, saves it and remembers it for undo. */
   private commit(change: ItemChange, { recordForUndo = true } = {}): void {
     const { before, after } = change;
+    const listId = this.openListId;
+    if (!listId) {
+      return;
+    }
 
     if (after) {
       this.items.update((items) => upsert(items, after));
-      void this.repository.saveItem(after);
+      this.saveInBackground(this.repository.saveItem(listId, after));
     } else if (before) {
       this.items.update((items) => items.filter((item) => item.id !== before.id));
-      void this.repository.deleteItem(before.id);
+      this.saveInBackground(this.repository.deleteItem(before.id));
     }
 
     if (recordForUndo) {
       this.lastChange.set(change);
     }
+  }
+
+  private saveInBackground(saving: Promise<void>): void {
+    saving.catch(() => this.syncFailedEvents.next());
   }
 
   private findById(itemId: string): ShoppingItem | undefined {

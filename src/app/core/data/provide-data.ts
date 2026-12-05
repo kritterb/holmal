@@ -1,0 +1,35 @@
+import { Provider } from '@angular/core';
+import { environment } from '../../../environments/environment';
+import { AuthService } from '../auth/auth-service';
+import { MockAuthService } from '../auth/mock-auth-service';
+import { SupabaseAuthService } from '../auth/supabase-auth-service';
+import { createSupabaseClient, SUPABASE_CLIENT } from '../supabase/supabase-client';
+import { HouseholdRepository } from '../../features/household/data/household-repository';
+import { MockHouseholdRepository } from '../../features/household/data/mock-household-repository';
+import { SupabaseHouseholdRepository } from '../../features/household/data/supabase-household-repository';
+import { LocalShoppingRepository } from '../../features/shopping/data/local-shopping-repository';
+import { ShoppingRepository } from '../../features/shopping/data/shopping-repository';
+import { SupabaseShoppingRepository } from '../../features/shopping/data/supabase-shopping-repository';
+
+/**
+ * Chooses the backend for login and data, based on the build environment:
+ * Supabase in production, an in-browser fake for `npm run start:mock`.
+ */
+export function provideData(): Provider[] {
+  const supabaseConfig = environment.supabase;
+
+  if (environment.dataSource === 'mock' || !supabaseConfig) {
+    return [
+      { provide: AuthService, useClass: MockAuthService },
+      { provide: HouseholdRepository, useClass: MockHouseholdRepository },
+      { provide: ShoppingRepository, useClass: LocalShoppingRepository },
+    ];
+  }
+
+  return [
+    { provide: SUPABASE_CLIENT, useFactory: () => createSupabaseClient(supabaseConfig) },
+    { provide: AuthService, useClass: SupabaseAuthService },
+    { provide: HouseholdRepository, useClass: SupabaseHouseholdRepository },
+    { provide: ShoppingRepository, useClass: SupabaseShoppingRepository },
+  ];
+}

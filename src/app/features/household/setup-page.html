@@ -1,0 +1,52 @@
+<main
+  class="mx-auto flex min-h-dvh max-w-sm flex-col justify-center px-6 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))]"
+>
+  <app-logo />
+  <h1 class="mt-6 text-center text-xl font-semibold">{{ 'setup.title' | transloco }}</h1>
+  <p class="mt-1 text-center text-ink-muted">{{ 'setup.intro' | transloco }}</p>
+
+  <form class="mt-8 space-y-3 rounded-2xl bg-surface/50 p-4" (submit)="createHousehold($event)">
+    <h2 class="font-semibold">{{ 'setup.createHeading' | transloco }}</h2>
+    <label class="block">
+      <span class="mb-1.5 block text-sm text-ink-muted">{{
+        'setup.householdNameLabel' | transloco
+      }}</span>
+      <input
+        #nameInput
+        class="text-field"
+        maxlength="80"
+        [placeholder]="'setup.householdNamePlaceholder' | transloco"
+        [value]="householdName()"
+        (input)="householdName.set(nameInput.value)"
+      />
+    </label>
+    <button type="submit" class="primary-button" [disabled]="isBusy() || !householdName().trim()">
+      {{ 'setup.create' | transloco }}
+    </button>
+  </form>
+
+  <form class="mt-4 space-y-3 rounded-2xl bg-surface/50 p-4" (submit)="joinHousehold($event)">
+    <h2 class="font-semibold">{{ 'setup.joinHeading' | transloco }}</h2>
+    <label class="block">
+      <span class="mb-1.5 block text-sm text-ink-muted">{{
+        'setup.inviteCodeLabel' | transloco
+      }}</span>
+      <input
+        #codeInput
+        class="text-field font-mono tracking-widest uppercase"
+        autocapitalize="characters"
+        autocomplete="off"
+        maxlength="10"
+        [value]="inviteCode()"
+        (input)="inviteCode.set(codeInput.value)"
+      />
+    </label>
+    <button type="submit" class="primary-button" [disabled]="isBusy() || !inviteCode().trim()">
+      {{ 'setup.join' | transloco }}
+    </button>
+  </form>
+
+  @if (errorKey(); as key) {
+    <p class="mt-4 text-center text-danger" role="alert">{{ key | transloco }}</p>
+  }
+</main>

@@ -1,6 +1,5 @@
 {
   "shoppingList": {
-    "title": "Shopping list",
     "openCount": {
       "one": "1 item left",
       "other": "{{ count }} items left"
@@ -30,6 +29,47 @@
     "putBack": "{{ name }} is back on the list",
     "alreadyOnList": "{{ name }} is already on the list",
     "deleted": "{{ name }} deleted",
-    "undo": "Undo"
+    "undo": "Undo",
+    "syncFailed": "Not saved – no connection?"
+  },
+  "auth": {
+    "tagline": "Your shared shopping list",
+    "emailLabel": "Email address",
+    "sendCode": "Send code",
+    "codeSentTo": "We sent a 6-digit code to {{ email }}.",
+    "codeLabel": "Code from the email",
+    "verify": "Log in",
+    "otherEmail": "Use a different email",
+    "resendCode": "Send code again",
+    "errors": {
+      "unknownEmail": "This email address has not been enabled for holmal.",
+      "rateLimited": "Too many attempts. Please wait a moment.",
+      "wrongCode": "The code is wrong or has expired.",
+      "failed": "Something went wrong. Please try again."
+    }
+  },
+  "setup": {
+    "title": "Welcome to holmal",
+    "intro": "Create a household or join one with an invite code.",
+    "createHeading": "New household",
+    "householdNameLabel": "Household name",
+    "householdNamePlaceholder": "e.g. The Millers",
+    "create": "Create household",
+    "joinHeading": "Got an invite?",
+    "inviteCodeLabel": "Invite code",
+    "join": "Join",
+    "unknownCode": "This invite code does not exist.",
+    "failed": "Something went wrong. Please try again.",
+    "firstListName": "Shopping list"
+  },
+  "household": {
+    "menuLabel": "Household and account",
+    "inviteHeading": "Invite your family",
+    "inviteHint": "Anyone who enters this code can see and edit your lists.",
+    "shareCode": "Share code",
+    "copied": "Copied",
+    "shareMessage": "Join our household on holmal! Invite code: {{ code }}",
+    "signedInAs": "Logged in as {{ email }}",
+    "signOut": "Log out"
   }
 }
