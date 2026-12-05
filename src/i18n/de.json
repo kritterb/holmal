@@ -71,5 +71,10 @@
     "shareMessage": "Komm in unseren Haushalt bei holmal! Einladungscode: {{ code }}",
     "signedInAs": "Angemeldet als {{ email }}",
     "signOut": "Abmelden"
+  },
+  "loadError": {
+    "title": "Daten konnten nicht geladen werden",
+    "hint": "Prüfe deine Internetverbindung und versuch es noch einmal.",
+    "retry": "Nochmal versuchen"
   }
 }
