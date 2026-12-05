@@ -1,4 +1,4 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { DOCUMENT, inject, Injectable, signal } from '@angular/core';
 import { AuthError, User } from '@supabase/supabase-js';
 import { SUPABASE_CLIENT } from '../supabase/supabase-client';
 import { AuthService, AuthUser, SendCodeResult } from './auth-service';
@@ -6,6 +6,7 @@ import { AuthService, AuthUser, SendCodeResult } from './auth-service';
 @Injectable()
 export class SupabaseAuthService extends AuthService {
   private readonly supabase = inject(SUPABASE_CLIENT);
+  private readonly document = inject(DOCUMENT);
   private readonly currentUser = signal<AuthUser | null>(null);
   private readonly sessionRestored: Promise<void>;
 
@@ -28,8 +29,13 @@ export class SupabaseAuthService extends AuthService {
   async sendLoginCode(email: string): Promise<SendCodeResult> {
     const { error } = await this.supabase.auth.signInWithOtp({
       email: email.trim(),
-      // Only people added to the project may log in; nobody can sign up on their own.
-      options: { shouldCreateUser: false },
+      options: {
+        // Only people added to the project may log in; nobody can sign up on their own.
+        shouldCreateUser: false,
+        // A login link (used until the email contains a code) leads back to where it was requested:
+        // production, a preview deployment or localhost.
+        emailRedirectTo: this.document.location.origin,
+      },
     });
     return error ? toSendCodeResult(error) : 'sent';
   }

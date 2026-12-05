@@ -29,6 +29,15 @@ Im Mock-Modus liegen die Daten nur im Browser. Zurücksetzen: localStorage-Eintr
 
 **Neue Person freischalten:** Supabase-Dashboard → Authentication → Users → _Add user_ → _Create new user_ (E-Mail eintragen, „Auto Confirm User“ an). Danach kann sie sich in der App mit einem Code anmelden und mit dem Einladungscode eurem Haushalt beitreten.
 
+## Deployment (Vercel)
+
+Vercel baut die App automatisch aus GitHub (Einstellungen in `vercel.json`):
+
+- Push auf `main` → Produktion
+- Jeder Pull Request → eigene Preview-URL (nutzt dieselbe Supabase-Datenbank!)
+
+Die Supabase-Keys im Frontend sind öffentlich (Publishable Key), Vercel braucht keine geheimen Umgebungsvariablen.
+
 ## Angular CLI
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
