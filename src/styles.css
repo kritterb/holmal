@@ -1,0 +1,72 @@
+@import 'tailwindcss';
+
+/* Dark theme colors, usable as Tailwind classes, e.g. bg-surface or text-ink-muted. */
+@theme {
+  --color-canvas: #0f1114;
+  --color-surface: #181b20;
+  --color-surface-raised: #23272e;
+  --color-line: #2c3139;
+  --color-ink: #eceef1;
+  --color-ink-muted: #9ba2ad;
+  --color-accent: #ff9466;
+  --color-accent-ink: #231108;
+  --color-danger: #ff7a7a;
+  --color-danger-strong: #d8434a;
+}
+
+html {
+  color-scheme: dark;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  cursor: pointer;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* List animations, used via animate.enter / animate.leave in templates. */
+.item-enter {
+  animation: slide-in 180ms ease-out;
+}
+.item-leave {
+  animation: fade-out 200ms ease-in forwards;
+}
+.toast-enter {
+  animation: slide-in 160ms ease-out;
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item-enter,
+  .item-leave,
+  .toast-enter {
+    animation: none;
+  }
+}
