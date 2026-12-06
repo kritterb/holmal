@@ -119,8 +119,94 @@ export type Database = {
         };
         Relationships: [];
       };
+      meals: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          description: string | null;
+          household_id: string;
+          id: string;
+          ingredients: string[];
+          meal_date: string;
+          pantry_items: string[];
+          slot: string;
+          source: string;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          household_id: string;
+          id?: string;
+          ingredients?: string[];
+          meal_date: string;
+          pantry_items?: string[];
+          slot?: string;
+          source?: string;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          household_id?: string;
+          id?: string;
+          ingredients?: string[];
+          meal_date?: string;
+          pantry_items?: string[];
+          slot?: string;
+          source?: string;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'meals_household_id_fkey';
+            columns: ['household_id'];
+            isOneToOne: false;
+            referencedRelation: 'households';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      shopping_item_meals: {
+        Row: {
+          item_id: string;
+          meal_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          item_id: string;
+          meal_id: string;
+        };
+        Update: {
+          item_id?: string;
+          meal_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'shopping_item_meals_item_id_fkey';
+            columns: ['item_id'];
+            isOneToOne: false;
+            referencedRelation: 'shopping_items';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'shopping_item_meals_meal_id_fkey';
+            columns: ['meal_id'];
+            isOneToOne: false;
+            referencedRelation: 'meals';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       shopping_items: {
         Row: {
+          added_by_plan: boolean;
           created_at: string;
           created_by: string | null;
           id: string;
@@ -131,6 +217,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          added_by_plan?: boolean;
           created_at?: string;
           created_by?: string | null;
           id?: string;
@@ -140,6 +227,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          added_by_plan?: boolean;
           created_at?: string;
           created_by?: string | null;
           id?: string;
@@ -202,6 +290,7 @@ export type Database = {
         Args: { first_list_name: string; household_name: string };
         Returns: string;
       };
+      delete_meal: { Args: { target_meal_id: string }; Returns: undefined };
       join_household: { Args: { invite_code: string }; Returns: string };
       list_household_members: {
         Args: { target_household_id: string };
@@ -212,6 +301,18 @@ export type Database = {
           role: string;
           user_id: string;
         }[];
+      };
+      save_meal: {
+        Args: {
+          description?: string;
+          ingredients?: string[];
+          meal_date: string;
+          pantry_items?: string[];
+          source?: string;
+          target_household_id: string;
+          title: string;
+        };
+        Returns: string;
       };
     };
     Enums: {
