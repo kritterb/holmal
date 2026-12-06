@@ -7,8 +7,8 @@ import { ApiToken } from './api-token';
 import { ApiTokenRepository } from './data/api-token-repository';
 
 /**
- * Explains how to add items with Siri (also on HomePod) and manages the personal
- * keys a Siri shortcut uses. A new key is shown exactly once.
+ * Explains how to add items with Alexa and manages the personal keys the Alexa
+ * skill uses. A new key is shown exactly once.
  */
 @Component({
   selector: 'app-voice-assistant-page',
@@ -19,7 +19,7 @@ export class VoiceAssistantPage implements OnInit {
   private readonly repository = inject(ApiTokenRepository);
   private readonly transloco = inject(TranslocoService);
 
-  protected readonly endpoint = this.repository.endpoint;
+  protected readonly alexaEndpoint = this.repository.alexaEndpoint;
   protected readonly language = this.transloco.getActiveLang();
 
   protected readonly tokens = signal<ApiToken[]>([]);
@@ -38,6 +38,11 @@ export class VoiceAssistantPage implements OnInit {
       this.newToken.set(await this.repository.createToken(this.newTokenLabel().trim()));
       await this.loadTokens();
     });
+  }
+
+  /** Hides the key just shown and brings back the form, e.g. for a key for another device. */
+  protected startAnotherToken(): void {
+    this.newToken.set(null);
   }
 
   protected async revokeToken(token: ApiToken): Promise<void> {

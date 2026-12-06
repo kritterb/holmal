@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ApiToken, VoiceEndpoint } from '../api-token';
+import { ApiToken } from '../api-token';
 import { ApiTokenRepository } from './api-token-repository';
 
 /** Mock mode: tokens only live in memory; the endpoint is a placeholder. */
@@ -7,10 +7,7 @@ import { ApiTokenRepository } from './api-token-repository';
 export class MockApiTokenRepository extends ApiTokenRepository {
   private tokens: ApiToken[] = [];
 
-  readonly endpoint: VoiceEndpoint = {
-    url: 'https://example.supabase.co/rest/v1/rpc/add_items_by_voice',
-    apiKey: 'sb_publishable_demo',
-  };
+  readonly alexaEndpoint = 'https://example.supabase.co/functions/v1/alexa';
 
   async loadMyTokens(): Promise<ApiToken[]> {
     return [...this.tokens];

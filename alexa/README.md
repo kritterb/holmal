@@ -13,7 +13,7 @@ Der Skill bleibt im **Entwicklungsmodus**. Er wird nicht veröffentlicht, kostet
 ## So funktioniert es
 
 ```
-Echo ──► Alexa ──► Supabase Edge Function „alexa“ ──► add_items_by_voice()  (dieselbe Funktion wie bei Siri)
+Echo ──► Alexa ──► Supabase Edge Function „alexa“ ──► add_items_by_voice()
 ```
 
 - Code: `supabase/functions/alexa/` (Tests: `cd supabase/functions/alexa && deno test`)
@@ -25,7 +25,7 @@ Echo ──► Alexa ──► Supabase Edge Function „alexa“ ──► add_
 
 ### 1. Holmal-Schlüssel erstellen
 
-1. Holmal öffnen → Menü → **„Mit Siri hinzufügen“**.
+1. Holmal öffnen → Menü → **„Mit Alexa hinzufügen“**.
 2. Neuen Schlüssel erstellen, Name z. B. „Alexa“.
 3. Schlüssel kopieren (beginnt mit `holmal_`). Er wird nur einmal angezeigt.
 

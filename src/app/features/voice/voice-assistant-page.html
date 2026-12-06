@@ -13,6 +13,9 @@
     @if (newToken(); as token) {
       <p class="mt-1 text-sm text-ink-muted">{{ 'voice.keyShownOnce' | transloco }}</p>
       <app-copy-field class="mt-3" [label]="'voice.keyLabel' | transloco" [value]="token" />
+      <button type="button" class="text-button mt-3 -ml-2 text-sm" (click)="startAnotherToken()">
+        ＋ {{ 'voice.anotherKey' | transloco }}
+      </button>
     } @else {
       <p class="mt-1 text-sm text-ink-muted">{{ 'voice.keyIntro' | transloco }}</p>
       <form class="mt-3 flex gap-2" (submit)="createToken($event)">
@@ -35,43 +38,46 @@
     }
   </section>
 
-  <!-- Step 2: shortcut -->
+  <!-- Step 2: one-time skill setup -->
   <section class="mt-4 rounded-2xl bg-surface p-4">
-    <h2 class="font-semibold">2. {{ 'voice.shortcutHeading' | transloco }}</h2>
+    <h2 class="font-semibold">2. {{ 'voice.skillHeading' | transloco }}</h2>
     <ol class="mt-3 list-decimal space-y-3 pl-5 text-[15px] marker:text-ink-muted">
-      <li>{{ 'voice.steps.create' | transloco }}</li>
-      <li>{{ 'voice.steps.ask' | transloco }}</li>
+      <li>{{ 'voice.steps.createSkill' | transloco }}</li>
+      <li>{{ 'voice.steps.interactionModel' | transloco }}</li>
       <li>
-        {{ 'voice.steps.request' | transloco }}
-        <div class="mt-2 space-y-2">
-          <app-copy-field [label]="'voice.fields.url' | transloco" [value]="endpoint.url" />
-          <app-copy-field [label]="'voice.fields.method' | transloco" value="POST" />
-          <app-copy-field
-            [label]="'voice.fields.apiKeyHeader' | transloco"
-            [value]="endpoint.apiKey"
-          />
-        </div>
+        {{ 'voice.steps.endpoint' | transloco }}
+        <app-copy-field
+          class="mt-2"
+          [label]="'voice.fields.endpoint' | transloco"
+          [value]="alexaEndpoint"
+        />
       </li>
       <li>
-        {{ 'voice.steps.body' | transloco }}
+        {{ 'voice.steps.secrets' | transloco }}
         <ul class="mt-2 space-y-1 text-sm text-ink-muted">
-          <li><code class="text-ink">token</code> → {{ 'voice.fields.tokenValue' | transloco }}</li>
-          <li><code class="text-ink">items</code> → {{ 'voice.fields.itemsValue' | transloco }}</li>
           <li>
-            <code class="text-ink">language</code> → <code class="text-ink">{{ language }}</code>
+            <code class="text-ink">ALEXA_SKILL_ID</code> → {{ 'voice.fields.skillId' | transloco }}
+          </li>
+          <li>
+            <code class="text-ink">HOLMAL_ALEXA_TOKEN</code> →
+            {{ 'voice.fields.tokenValue' | transloco }}
           </li>
         </ul>
       </li>
-      <li>{{ 'voice.steps.dictionary' | transloco }}</li>
-      <li>{{ 'voice.steps.showResult' | transloco }}</li>
+      <li>{{ 'voice.steps.test' | transloco }}</li>
     </ol>
-    <p class="mt-4 text-sm text-ink-muted">{{ 'voice.tryIt' | transloco }}</p>
+    <p class="mt-4 text-sm text-ink-muted">{{ 'voice.fullGuide' | transloco }}</p>
   </section>
 
-  <!-- Step 3: HomePod -->
+  <!-- Step 3: everyday use -->
   <section class="mt-4 rounded-2xl bg-surface p-4">
-    <h2 class="font-semibold">3. {{ 'voice.homePodHeading' | transloco }}</h2>
-    <p class="mt-1 text-[15px]">{{ 'voice.homePodHint' | transloco }}</p>
+    <h2 class="font-semibold">3. {{ 'voice.useHeading' | transloco }}</h2>
+    <ul class="mt-2 space-y-1 text-[15px]">
+      <li>{{ 'voice.examples.oneShot' | transloco }}</li>
+      <li>{{ 'voice.examples.weNeed' | transloco }}</li>
+      <li>{{ 'voice.examples.open' | transloco }}</li>
+    </ul>
+    <p class="mt-3 text-sm text-ink-muted">{{ 'voice.ownListHint' | transloco }}</p>
   </section>
 
   <!-- Existing keys -->

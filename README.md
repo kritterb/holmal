@@ -29,20 +29,13 @@ Im Mock-Modus liegen die Daten nur im Browser. Zurücksetzen: localStorage-Eintr
 
 **Neue Person freischalten:** Supabase-Dashboard → Authentication → Users → _Add user_ → _Create new user_: E-Mail und ein Startpasswort (mindestens 8 Zeichen) eintragen, „Auto Confirm User“ an. Die Person meldet sich damit an, ändert das Passwort im Menü (Personen-Symbol oben rechts → „Passwort ändern“) und tritt mit dem Einladungscode eurem Haushalt bei.
 
-## Sprachassistenten (Siri)
-
-Artikel lassen sich per Siri-Kurzbefehl hinzufügen, auch über den HomePod. Die Einrichtung steht in der App unter Menü → „Mit Siri hinzufügen“.
-
-- Jede Person erstellt dort einen persönlichen Schlüssel (`api_tokens`, nur der SHA-256-Hash wird gespeichert, jederzeit widerrufbar).
-- Der Kurzbefehl ruft `POST /rest/v1/rpc/add_items_by_voice` mit Header `apikey` (Publishable Key) und JSON `{ "token", "items", "language" }` auf.
-- `items` ist freier Text: „Milch, Eier und Brot“ wird in drei Artikel zerlegt. Die Antwort enthält `message`, einen Satz, den Siri vorliest.
-- Dieselbe Funktion nutzt auch der Alexa-Skill (siehe unten) und später ggf. ein MCP-Server oder KI.
-
 ## Alexa
 
 „Alexa, sag Holmal Milch und Eier“ setzt Artikel per Echo auf die Liste, für alle im Haushalt ohne eigene Einrichtung. Der Skill läuft im Entwicklungsmodus (kostenlos, nicht veröffentlicht).
 
-- Edge Function: `supabase/functions/alexa` (ohne JWT-Prüfung, prüft stattdessen die Skill-ID; Secrets `ALEXA_SKILL_ID`, `HOLMAL_ALEXA_TOKEN`)
+- In der App unter Menü → „Mit Alexa hinzufügen“ wird ein Schlüssel erstellt (`api_tokens`, nur der SHA-256-Hash wird gespeichert, jederzeit widerrufbar). Die Seite fasst auch die Einrichtung zusammen.
+- Edge Function: `supabase/functions/alexa` (ohne JWT-Prüfung, prüft stattdessen die Skill-ID; Secrets `ALEXA_SKILL_ID`, `HOLMAL_ALEXA_TOKEN`). Sie ruft `add_items_by_voice(token, items, language)` auf.
+- `items` ist freier Text: „Milch, Eier und Brot“ wird in drei Artikel zerlegt. Die Antwort enthält `message`, den Satz, den Alexa vorliest.
 - Sprachmodell: `alexa/interaction-model.de-DE.json`
 - Einrichtung Schritt für Schritt: [`alexa/README.md`](alexa/README.md)
 
