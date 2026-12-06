@@ -1,0 +1,399 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "holmal",
+      "intents": [
+        {
+          "name": "AddItemsIntent",
+          "slots": [
+            {
+              "name": "items",
+              "type": "HOLMAL_ITEMS"
+            }
+          ],
+          "samples": [
+            "{items}",
+            "setz {items} auf die liste",
+            "setze {items} auf die liste",
+            "setz {items} auf die einkaufsliste",
+            "setze {items} auf die einkaufsliste",
+            "schreib {items} auf",
+            "schreibe {items} auf",
+            "schreib {items} auf die liste",
+            "füge {items} hinzu",
+            "füg {items} hinzu",
+            "{items} hinzufügen",
+            "{items} auf die liste",
+            "{items} auf die einkaufsliste",
+            "wir brauchen {items}",
+            "wir brauchen noch {items}",
+            "ich brauche {items}",
+            "noch {items}",
+            "bitte {items}",
+            "kauf {items}",
+            "wir müssen {items} kaufen",
+            "merk dir {items}",
+            "{items} ist alle",
+            "{items} sind alle"
+          ]
+        },
+        {
+          "name": "AMAZON.CancelIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.HelpIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.StopIntent",
+          "samples": ["fertig", "das wars", "das war's", "nichts mehr"]
+        },
+        {
+          "name": "AMAZON.NoIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.NavigateHomeIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.FallbackIntent",
+          "samples": []
+        }
+      ],
+      "types": [
+        {
+          "name": "HOLMAL_ITEMS",
+          "values": [
+            {
+              "name": {
+                "value": "milch"
+              }
+            },
+            {
+              "name": {
+                "value": "eier"
+              }
+            },
+            {
+              "name": {
+                "value": "brot"
+              }
+            },
+            {
+              "name": {
+                "value": "butter"
+              }
+            },
+            {
+              "name": {
+                "value": "käse"
+              }
+            },
+            {
+              "name": {
+                "value": "joghurt"
+              }
+            },
+            {
+              "name": {
+                "value": "quark"
+              }
+            },
+            {
+              "name": {
+                "value": "sahne"
+              }
+            },
+            {
+              "name": {
+                "value": "äpfel"
+              }
+            },
+            {
+              "name": {
+                "value": "bananen"
+              }
+            },
+            {
+              "name": {
+                "value": "tomaten"
+              }
+            },
+            {
+              "name": {
+                "value": "gurke"
+              }
+            },
+            {
+              "name": {
+                "value": "paprika"
+              }
+            },
+            {
+              "name": {
+                "value": "kartoffeln"
+              }
+            },
+            {
+              "name": {
+                "value": "zwiebeln"
+              }
+            },
+            {
+              "name": {
+                "value": "knoblauch"
+              }
+            },
+            {
+              "name": {
+                "value": "nudeln"
+              }
+            },
+            {
+              "name": {
+                "value": "reis"
+              }
+            },
+            {
+              "name": {
+                "value": "mehl"
+              }
+            },
+            {
+              "name": {
+                "value": "zucker"
+              }
+            },
+            {
+              "name": {
+                "value": "salz"
+              }
+            },
+            {
+              "name": {
+                "value": "kaffee"
+              }
+            },
+            {
+              "name": {
+                "value": "tee"
+              }
+            },
+            {
+              "name": {
+                "value": "wasser"
+              }
+            },
+            {
+              "name": {
+                "value": "apfelsaft"
+              }
+            },
+            {
+              "name": {
+                "value": "orangensaft"
+              }
+            },
+            {
+              "name": {
+                "value": "klopapier"
+              }
+            },
+            {
+              "name": {
+                "value": "küchenrolle"
+              }
+            },
+            {
+              "name": {
+                "value": "spülmittel"
+              }
+            },
+            {
+              "name": {
+                "value": "waschmittel"
+              }
+            },
+            {
+              "name": {
+                "value": "zahnpasta"
+              }
+            },
+            {
+              "name": {
+                "value": "shampoo"
+              }
+            },
+            {
+              "name": {
+                "value": "hackfleisch"
+              }
+            },
+            {
+              "name": {
+                "value": "hähnchenbrust"
+              }
+            },
+            {
+              "name": {
+                "value": "lachs"
+              }
+            },
+            {
+              "name": {
+                "value": "wurst"
+              }
+            },
+            {
+              "name": {
+                "value": "schinken"
+              }
+            },
+            {
+              "name": {
+                "value": "müsli"
+              }
+            },
+            {
+              "name": {
+                "value": "haferflocken"
+              }
+            },
+            {
+              "name": {
+                "value": "marmelade"
+              }
+            },
+            {
+              "name": {
+                "value": "honig"
+              }
+            },
+            {
+              "name": {
+                "value": "nutella"
+              }
+            },
+            {
+              "name": {
+                "value": "ketchup"
+              }
+            },
+            {
+              "name": {
+                "value": "senf"
+              }
+            },
+            {
+              "name": {
+                "value": "olivenöl"
+              }
+            },
+            {
+              "name": {
+                "value": "salat"
+              }
+            },
+            {
+              "name": {
+                "value": "karotten"
+              }
+            },
+            {
+              "name": {
+                "value": "brokkoli"
+              }
+            },
+            {
+              "name": {
+                "value": "zucchini"
+              }
+            },
+            {
+              "name": {
+                "value": "champignons"
+              }
+            },
+            {
+              "name": {
+                "value": "pizza"
+              }
+            },
+            {
+              "name": {
+                "value": "tiefkühlerbsen"
+              }
+            },
+            {
+              "name": {
+                "value": "windeln"
+              }
+            },
+            {
+              "name": {
+                "value": "katzenfutter"
+              }
+            },
+            {
+              "name": {
+                "value": "batterien"
+              }
+            },
+            {
+              "name": {
+                "value": "milch und eier"
+              }
+            },
+            {
+              "name": {
+                "value": "brot butter und käse"
+              }
+            },
+            {
+              "name": {
+                "value": "äpfel bananen und joghurt"
+              }
+            },
+            {
+              "name": {
+                "value": "eine packung nudeln"
+              }
+            },
+            {
+              "name": {
+                "value": "zwei liter milch"
+              }
+            },
+            {
+              "name": {
+                "value": "vollkornbrot"
+              }
+            },
+            {
+              "name": {
+                "value": "rote linsen"
+              }
+            },
+            {
+              "name": {
+                "value": "frische kräuter"
+              }
+            },
+            {
+              "name": {
+                "value": "geriebener käse"
+              }
+            },
+            {
+              "name": {
+                "value": "milch eier brot und butter"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

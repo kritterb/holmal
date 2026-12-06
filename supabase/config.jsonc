@@ -506,6 +506,13 @@
       "verify_jwt": false,
       "import_map": "./functions/suggest-meals/deno.json",
       "entrypoint": "./functions/suggest-meals/index.ts"
+    },
+    // Called by Alexa, which cannot send a Supabase JWT. The function checks the skill ID instead.
+    "alexa": {
+      "enabled": true,
+      "verify_jwt": false,
+      "import_map": "./functions/alexa/deno.json",
+      "entrypoint": "./functions/alexa/index.ts"
     }
   }
 }
