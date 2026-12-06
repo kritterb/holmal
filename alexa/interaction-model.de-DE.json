@@ -1,7 +1,7 @@
 {
   "interactionModel": {
     "languageModel": {
-      "invocationName": "holmal",
+      "invocationName": "hol mal",
       "intents": [
         {
           "name": "AddItemsIntent",

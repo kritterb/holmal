@@ -31,7 +31,7 @@ Im Mock-Modus liegen die Daten nur im Browser. Zurücksetzen: localStorage-Eintr
 
 ## Alexa
 
-„Alexa, sag Holmal Milch und Eier“ setzt Artikel per Echo auf die Liste, für alle im Haushalt ohne eigene Einrichtung. Der Skill läuft im Entwicklungsmodus (kostenlos, nicht veröffentlicht).
+„Alexa, sag hol mal Milch und Eier“ setzt Artikel per Echo auf die Liste, für alle im Haushalt ohne eigene Einrichtung. Der Skill läuft im Entwicklungsmodus (kostenlos, nicht veröffentlicht).
 
 - In der App unter Menü → „Mit Alexa hinzufügen“ wird ein Schlüssel erstellt (`api_tokens`, nur der SHA-256-Hash wird gespeichert, jederzeit widerrufbar). Die Seite fasst auch die Einrichtung zusammen.
 - Edge Function: `supabase/functions/alexa` (ohne JWT-Prüfung, prüft stattdessen die Skill-ID; Secrets `ALEXA_SKILL_ID`, `HOLMAL_ALEXA_TOKEN`). Sie ruft `add_items_by_voice(token, items, language)` auf.

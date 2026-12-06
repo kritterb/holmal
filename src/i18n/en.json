@@ -127,7 +127,7 @@
       "interactionModel": "Under \"Interaction Model → JSON Editor\", paste the model from alexa/interaction-model.de-DE.json, then \"Save\" and \"Build skill\".",
       "endpoint": "Under \"Endpoint\", choose HTTPS, enter this address and pick the wildcard certificate option:",
       "secrets": "In the Supabase dashboard under \"Edge Functions → Secrets\", add:",
-      "test": "In the \"Test\" tab, switch to \"Development\" and type \"sag holmal milch und eier\"."
+      "test": "In the \"Test\" tab, switch to \"Development\" and type \"sag hol mal milch und eier\"."
     },
     "fields": {
       "endpoint": "Endpoint (default region)",
@@ -137,11 +137,11 @@
     "fullGuide": "The detailed guide, including troubleshooting, is in the project at alexa/README.md.",
     "useHeading": "How to use it",
     "examples": {
-      "oneShot": "\"Alexa, sag Holmal Milch und Eier\"",
-      "weNeed": "\"Alexa, sag Holmal, wir brauchen Brot\"",
-      "open": "\"Alexa, öffne Holmal\" – Alexa asks – \"Butter und Käse\""
+      "oneShot": "\"Alexa, sag hol mal Milch und Eier\"",
+      "weNeed": "\"Alexa, sag hol mal, wir brauchen Brot\"",
+      "open": "\"Alexa, öffne hol mal\" – Alexa asks – \"Butter und Käse\""
     },
-    "ownListHint": "Without \"Holmal\", items go to Alexa's own shopping list, not to holmal.",
+    "ownListHint": "Without \"hol mal\", items go to Alexa's own shopping list, not to holmal.",
     "myKeys": "Your keys",
     "lastUsed": "Last used: {{ date }}",
     "neverUsed": "Not used yet",

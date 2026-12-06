@@ -1,6 +1,6 @@
 // alexa: the backend of the Holmal Alexa skill (custom skill, development mode).
 //
-//   "Alexa, sag Holmal Milch und Eier"
+//   "Alexa, sag hol mal Milch und Eier"
 //     Echo ──► Alexa cloud ──POST request envelope──► here
 //       1. check that the request comes from our skill and is fresh (skill.ts)
 //       2. hand the spoken text to add_items_by_voice() with the household's Holmal key

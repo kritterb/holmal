@@ -2,11 +2,11 @@
 
 Mit dem Alexa-Skill kann jede Person im Haushalt per Echo Artikel auf die Holmal-Einkaufsliste setzen, ohne eigene Einrichtung:
 
-- „Alexa, sag Holmal Milch und Eier“
-- „Alexa, sag Holmal, wir brauchen Brot“
-- „Alexa, öffne Holmal“ → „Was soll auf die Einkaufsliste?“ → „Butter und Käse“
+- „Alexa, sag hol mal Milch und Eier“
+- „Alexa, sag hol mal, wir brauchen Brot“
+- „Alexa, öffne hol mal“ → „Was soll auf die Einkaufsliste?“ → „Butter und Käse“
 
-Wichtig: „Alexa, setz Milch auf die Einkaufsliste“ (ohne „Holmal“) landet in Alexas eigener Liste, nicht in Holmal.
+Wichtig: „Alexa, setz Milch auf die Einkaufsliste“ (ohne „hol mal“) landet in Alexas eigener Liste, nicht in Holmal.
 
 Der Skill bleibt im **Entwicklungsmodus**. Er wird nicht veröffentlicht, kostet nichts und läuft auf allen Echos, die mit deinem Amazon-Konto verbunden sind.
 
@@ -59,15 +59,15 @@ Ohne Terminal geht es auch im Supabase-Dashboard: **Edge Functions → Secrets**
 ### 4. Testen
 
 1. In der Alexa-Konsole oben auf **Test** und den Schalter auf **Development** stellen.
-2. Eintippen: `sag holmal milch und eier` → Alexa antwortet „Milch und Eier stehen jetzt auf der Liste.“ Die Artikel erscheinen sofort in der App.
-3. Danach funktioniert es auf euren Echos: „Alexa, sag Holmal Milch und Eier“.
+2. Eintippen: `sag hol mal milch und eier` → Alexa antwortet „Milch und Eier stehen jetzt auf der Liste.“ Die Artikel erscheinen sofort in der App.
+3. Danach funktioniert es auf euren Echos: „Alexa, sag hol mal Milch und Eier“.
 
 ## Wenn etwas nicht klappt
 
 | Problem | Lösung |
 | --- | --- |
-| Alexa kennt „Holmal“ nicht | Echo muss auf Deutsch eingestellt und mit demselben Amazon-Konto verbunden sein. Im Test-Tab muss „Development“ aktiv sein. |
-| Alexa versteht „Holmal“ schlecht | Unter **Invocations** einen anderen Aufrufnamen wählen (z. B. `hol mal liste`), Build neu starten. |
+| Alexa kennt „hol mal“ nicht | Echo muss auf Deutsch eingestellt und mit demselben Amazon-Konto verbunden sein. Im Test-Tab muss „Development“ aktiv sein. |
+| Alexa versteht „hol mal“ schlecht | Im Sprachverlauf der Alexa-App nachsehen, was der Echo gehört hat, und unter **Invocations** genau diese Schreibweise als Aufrufnamen eintragen, Build neu starten. Der Aufrufname war ursprünglich `holmal`, Echos haben daraus aber „hol mal“ gemacht. |
 | „Ein Problem mit der Antwort des Skills“ | Supabase-Dashboard → Edge Functions → `alexa` → **Logs**. Meist fehlt ein Secret, die Skill-ID passt nicht oder „Verify JWT“ ist an. |
 | „Der Holmal-Schlüssel … stimmt nicht mehr“ | Schlüssel wurde in der App gelöscht. Neuen erstellen und `HOLMAL_ALEXA_TOKEN` neu setzen. |
 | Echo eines anderen Amazon-Kontos (z. B. Partnerin/Partner) | Entwicklungs-Skills laufen nur auf dem Konto, das den Skill angelegt hat. Am einfachsten alle Echos mit diesem Konto verbinden. Alternativ im Amazon-Entwicklerkonto unter _Settings → User Permissions_ das andere Amazon-Konto hinzufügen. |
