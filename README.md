@@ -36,7 +36,15 @@ Artikel lassen sich per Siri-Kurzbefehl hinzufügen, auch über den HomePod. Die
 - Jede Person erstellt dort einen persönlichen Schlüssel (`api_tokens`, nur der SHA-256-Hash wird gespeichert, jederzeit widerrufbar).
 - Der Kurzbefehl ruft `POST /rest/v1/rpc/add_items_by_voice` mit Header `apikey` (Publishable Key) und JSON `{ "token", "items", "language" }` auf.
 - `items` ist freier Text: „Milch, Eier und Brot“ wird in drei Artikel zerlegt. Die Antwort enthält `message`, einen Satz, den Siri vorliest.
-- Dieselbe Funktion kann später auch Alexa, ein MCP-Server oder KI nutzen.
+- Dieselbe Funktion nutzt auch der Alexa-Skill (siehe unten) und später ggf. ein MCP-Server oder KI.
+
+## Alexa
+
+„Alexa, sag Holmal Milch und Eier“ setzt Artikel per Echo auf die Liste, für alle im Haushalt ohne eigene Einrichtung. Der Skill läuft im Entwicklungsmodus (kostenlos, nicht veröffentlicht).
+
+- Edge Function: `supabase/functions/alexa` (ohne JWT-Prüfung, prüft stattdessen die Skill-ID; Secrets `ALEXA_SKILL_ID`, `HOLMAL_ALEXA_TOKEN`)
+- Sprachmodell: `alexa/interaction-model.de-DE.json`
+- Einrichtung Schritt für Schritt: [`alexa/README.md`](alexa/README.md)
 
 ## KI-Vorschläge für den Wochenplan
 
