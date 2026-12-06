@@ -1,8 +1,9 @@
+import { StopWatching } from '../../../core/data/stop-watching';
 import { inject, Injectable } from '@angular/core';
 import { Tables } from '../../../core/supabase/database.types';
 import { SUPABASE_CLIENT } from '../../../core/supabase/supabase-client';
 import { ShoppingItem } from '../shopping-item';
-import { RemoteItemChange, ShoppingRepository, StopWatching } from './shopping-repository';
+import { RemoteItemChange, ShoppingRepository } from './shopping-repository';
 
 type ItemRow = Tables<'shopping_items'>;
 

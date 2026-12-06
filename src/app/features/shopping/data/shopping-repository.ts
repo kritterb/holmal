@@ -1,11 +1,9 @@
+import { StopWatching } from '../../../core/data/stop-watching';
 import { ShoppingItem } from '../shopping-item';
 
 /** A change made somewhere else (another device or family member). */
 export type RemoteItemChange =
   { kind: 'saved'; item: ShoppingItem } | { kind: 'deleted'; itemId: string };
-
-/** Call to stop listening for remote changes. */
-export type StopWatching = () => void;
 
 /**
  * Where shopping items are stored.

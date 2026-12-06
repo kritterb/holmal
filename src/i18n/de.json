@@ -85,5 +85,18 @@
       "sameAsBefore": "Das ist dein bisheriges Passwort.",
       "failed": "Das hat nicht geklappt. Bitte versuch es noch einmal."
     }
+  },
+  "members": {
+    "heading": "Mitglieder",
+    "you": " (du)",
+    "online": "online",
+    "offline": "nicht online",
+    "rename": "Name ändern",
+    "yourName": "Dein Name",
+    "and": "und",
+    "alsoHere": {
+      "one": "{{ names }} ist auch gerade hier",
+      "other": "{{ names }} sind auch gerade hier"
+    }
   }
 }
