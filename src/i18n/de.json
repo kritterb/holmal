@@ -9,7 +9,8 @@
       "title": "Alles erledigt",
       "hint": "Was fehlt? Einfach unten eintippen."
     },
-    "doneHeading": "Erledigt ({{ count }})"
+    "doneHeading": "Erledigt ({{ count }})",
+    "newCount": "{{ count }} neu"
   },
   "addItem": {
     "placeholder": "Was fehlt?",
@@ -22,7 +23,9 @@
     "reopen": "{{ name }} wieder auf die Liste",
     "edit": "{{ name }} bearbeiten",
     "editInput": "Text bearbeiten",
-    "delete": "{{ name }} löschen"
+    "delete": "{{ name }} löschen",
+    "new": "neu",
+    "neededFor": "für"
   },
   "toast": {
     "added": "{{ name }} hinzugefügt",

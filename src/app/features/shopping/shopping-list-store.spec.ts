@@ -1,7 +1,9 @@
 import { StopWatching } from '../../core/data/stop-watching';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { AuthService } from '../../core/auth/auth-service';
 import { RemoteItemChange, ShoppingRepository } from './data/shopping-repository';
-import { ShoppingItem } from './shopping-item';
+import { newShoppingItem, ShoppingItem } from './shopping-item';
 import { ShoppingListStore } from './shopping-list-store';
 
 class InMemoryShoppingRepository extends ShoppingRepository {
@@ -15,6 +17,10 @@ class InMemoryShoppingRepository extends ShoppingRepository {
   }
   async saveItem(): Promise<void> {}
   async deleteItem(): Promise<void> {}
+  async markListSeen(): Promise<number | null> {
+    return this.previouslySeenAt;
+  }
+  previouslySeenAt: number | null = null;
   watchChanges(_listId: string, onChange: (change: RemoteItemChange) => void): StopWatching {
     this.reportRemoteChange = onChange;
     return () => (this.reportRemoteChange = undefined);
@@ -28,10 +34,19 @@ class InMemoryShoppingRepository extends ShoppingRepository {
 
 let repository: InMemoryShoppingRepository;
 
-async function createStore(initialItems: ShoppingItem[] = []): Promise<ShoppingListStore> {
+const ME = 'user-me';
+
+async function createStore(
+  initialItems: ShoppingItem[] = [],
+  previouslySeenAt: number | null = null,
+): Promise<ShoppingListStore> {
   repository = new InMemoryShoppingRepository(initialItems);
+  repository.previouslySeenAt = previouslySeenAt;
   TestBed.configureTestingModule({
-    providers: [{ provide: ShoppingRepository, useValue: repository }],
+    providers: [
+      { provide: ShoppingRepository, useValue: repository },
+      { provide: AuthService, useValue: { user: signal({ id: ME, email: 'me@example.com' }) } },
+    ],
   });
   const store = TestBed.inject(ShoppingListStore);
   await store.openList('list-1');
@@ -39,7 +54,7 @@ async function createStore(initialItems: ShoppingItem[] = []): Promise<ShoppingL
 }
 
 function boughtItem(name: string): ShoppingItem {
-  return { id: `id-${name}`, name, isDone: true, updatedAt: 0 };
+  return newShoppingItem(name, { id: `id-${name}`, isDone: true, updatedAt: 0 });
 }
 
 describe('ShoppingListStore', () => {
@@ -114,11 +129,61 @@ describe('ShoppingListStore', () => {
 
     repository.simulateRemoteChange({
       kind: 'saved',
-      item: { id: 'id-Brot', name: 'Brot', isDone: false, updatedAt: 1 },
+      item: newShoppingItem('Brot', { id: 'id-Brot' }),
     });
     repository.simulateRemoteChange({ kind: 'deleted', itemId: 'id-Butter' });
 
     expect(store.openItems().map((item) => item.name)).toEqual(['Brot']);
     expect(store.doneItems()).toEqual([]);
+  });
+
+  describe('new items', () => {
+    const LAST_VISIT = 1_000;
+
+    it('highlights items others or the meal plan added since the last visit', async () => {
+      const store = await createStore(
+        [
+          newShoppingItem('Brot', {
+            id: 'by-partner',
+            createdBy: 'user-partner',
+            createdAt: 2_000,
+          }),
+          newShoppingItem('Linsen', {
+            id: 'by-plan',
+            createdBy: ME,
+            addedByPlan: true,
+            createdAt: 2_000,
+          }),
+          newShoppingItem('Milch', { id: 'by-me', createdBy: ME, createdAt: 2_000 }),
+          newShoppingItem('Eier', { id: 'old', createdBy: 'user-partner', createdAt: 500 }),
+        ],
+        LAST_VISIT,
+      );
+
+      expect([...store.newItemIds()].sort()).toEqual(['by-partner', 'by-plan']);
+    });
+
+    it('highlights nothing on the very first visit', async () => {
+      const store = await createStore(
+        [newShoppingItem('Brot', { createdBy: 'user-partner', createdAt: 2_000 })],
+        null,
+      );
+
+      expect(store.newItemIds().size).toBe(0);
+    });
+
+    it('keeps the meal hint when a live update arrives without it', async () => {
+      const meal = { title: 'Linsencurry', date: '2026-12-07' };
+      const store = await createStore([
+        newShoppingItem('Linsen', { id: 'linsen', addedByPlan: true, neededFor: [meal] }),
+      ]);
+
+      repository.simulateRemoteChange({
+        kind: 'saved',
+        item: newShoppingItem('Rote Linsen', { id: 'linsen', addedByPlan: true }),
+      });
+
+      expect(store.openItems()[0].neededFor).toEqual([meal]);
+    });
   });
 });

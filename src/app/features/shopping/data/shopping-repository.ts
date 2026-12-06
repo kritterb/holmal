@@ -18,6 +18,12 @@ export abstract class ShoppingRepository {
 
   abstract deleteItem(itemId: string): Promise<void>;
 
+  /**
+   * Records that the current user is looking at the list now. Returns when they
+   * saw it the time before (ms), or null on their very first visit.
+   */
+  abstract markListSeen(listId: string): Promise<number | null>;
+
   /** Reports changes to this list made by others, live. */
   abstract watchChanges(listId: string, onChange: (change: RemoteItemChange) => void): StopWatching;
 }

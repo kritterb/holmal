@@ -1,10 +1,11 @@
 import { StopWatching } from '../../../core/data/stop-watching';
 import { Injectable } from '@angular/core';
-import { ShoppingItem } from '../shopping-item';
+import { newShoppingItem, ShoppingItem } from '../shopping-item';
 import { createSampleItems } from './sample-items';
 import { RemoteItemChange, ShoppingRepository } from './shopping-repository';
 
 const STORAGE_KEY = 'holmal.mock.items';
+const SEEN_KEY = 'holmal.mock.listSeenAt';
 
 /**
  * Mock backend: keeps items in the browser's localStorage, seeded with sample data.
@@ -16,7 +17,7 @@ export class LocalShoppingRepository extends ShoppingRepository {
   async loadItems(): Promise<ShoppingItem[]> {
     const storedItems = localStorage.getItem(STORAGE_KEY);
     if (storedItems) {
-      return JSON.parse(storedItems) as ShoppingItem[];
+      return parseItems(storedItems);
     }
 
     const sampleItems = createSampleItems();
@@ -31,6 +32,12 @@ export class LocalShoppingRepository extends ShoppingRepository {
 
   async deleteItem(itemId: string): Promise<void> {
     this.writeAll(this.readAll().filter((storedItem) => storedItem.id !== itemId));
+  }
+
+  async markListSeen(): Promise<number | null> {
+    const previouslySeenAt = localStorage.getItem(SEEN_KEY);
+    localStorage.setItem(SEEN_KEY, String(Date.now()));
+    return previouslySeenAt ? Number(previouslySeenAt) : null;
   }
 
   watchChanges(_listId: string, onChange: (change: RemoteItemChange) => void): StopWatching {
@@ -61,6 +68,10 @@ export class LocalShoppingRepository extends ShoppingRepository {
   }
 }
 
+/** Fills in fields that items stored by older versions of the app don't have yet. */
 function parseItems(json: string | null): ShoppingItem[] {
-  return JSON.parse(json ?? '[]') as ShoppingItem[];
+  const storedItems = JSON.parse(json ?? '[]') as Partial<ShoppingItem>[];
+  return storedItems.map((stored) =>
+    newShoppingItem(stored.name ?? '', { createdAt: stored.updatedAt, ...stored }),
+  );
 }

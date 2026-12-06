@@ -10,6 +10,11 @@
         } @else {
           {{ 'shoppingList.openCount.other' | transloco: { count: store.openItems().length } }}
         }
+        @if (store.newItemIds().size > 0) {
+          <span class="ml-1 font-medium whitespace-nowrap text-accent">
+            · {{ 'shoppingList.newCount' | transloco: { count: store.newItemIds().size } }}
+          </span>
+        }
         @if (othersOnlineText(); as text) {
           <span class="ml-1 whitespace-nowrap" animate.enter="toast-enter">
             ·
@@ -32,6 +37,7 @@
           <li animate.enter="item-enter" animate.leave="item-leave">
             <app-item-row
               [item]="item"
+              [isNew]="store.newItemIds().has(item.id)"
               (doneToggled)="store.toggleDone(item.id)"
               (renamed)="store.renameItem(item.id, $event)"
               (removed)="removeItem(item)"
