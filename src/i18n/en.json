@@ -205,6 +205,10 @@
       "optionsForThisDay": "For this day only:",
       "newSuggestion": "New suggestion",
       "closeOptions": "Close"
+    },
+    "status": {
+      "bought": "bought",
+      "notOnList": "{{ name }} – not on the list"
     }
   },
   "selection": {

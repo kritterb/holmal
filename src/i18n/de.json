@@ -205,6 +205,10 @@
       "optionsForThisDay": "Nur für diesen Tag:",
       "newSuggestion": "Neuer Vorschlag",
       "closeOptions": "Schließen"
+    },
+    "status": {
+      "bought": "gekauft",
+      "notOnList": "{{ name }} – nicht auf der Liste"
     }
   },
   "selection": {

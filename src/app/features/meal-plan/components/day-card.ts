@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, input, linkedSignal, output } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { fromIsoDate } from '../../../shared/dates';
-import { Meal, MealDraft } from '../meal';
+import { IngredientStatus, ingredientStatus, Meal, MealDraft } from '../meal';
 import { MealPreferences } from '../meal-preferences';
 import { MealEditor } from './meal-editor';
 import { PreferencePicker } from './preference-picker';
@@ -101,8 +101,34 @@ import { PreferencePicker } from './preference-picker';
         }
         @if (meal.ingredients.length > 0) {
           <p class="mt-1.5 text-sm">
-            <span class="text-ink-muted">{{ 'plan.toShoppingList' | transloco }}:</span>
-            {{ meal.ingredients.join(', ') }}
+            <span class="text-ink-muted">{{ ('plan.toShoppingList' | transloco) + ': ' }}</span>
+            <!-- Separators are text, because Angular drops whitespace between elements. -->
+            @for (ingredient of meal.ingredients; track ingredient; let last = $last) {
+              @switch (statusOf(meal, ingredient)) {
+                @case ('bought') {
+                  <span class="text-ink-muted">{{ ingredient }}</span>
+                  <span
+                    class="text-success"
+                    role="img"
+                    [attr.aria-label]="'plan.status.bought' | transloco"
+                    >{{ ' ✓' }}</span
+                  >
+                }
+                @case ('not-on-list') {
+                  <span
+                    class="text-ink-muted line-through"
+                    [attr.aria-label]="'plan.status.notOnList' | transloco: { name: ingredient }"
+                    >{{ ingredient }}</span
+                  >
+                }
+                @default {
+                  <span>{{ ingredient }}</span>
+                }
+              }
+              @if (!last) {
+                <span>{{ ', ' }}</span>
+              }
+            }
           </p>
         }
         @if (meal.pantryItems.length > 0) {
@@ -180,6 +206,11 @@ export class DayCard {
   protected readonly dayPreferences = linkedSignal(() => this.defaultPreferences());
   protected readonly asDate = computed(() => fromIsoDate(this.date()));
   protected readonly isPast = computed(() => this.date() < this.today());
+
+  /** Past meals never touched the list, so they show no status. */
+  protected statusOf(meal: Meal, ingredient: string): IngredientStatus {
+    return this.isPast() ? 'open' : ingredientStatus(meal, ingredient);
+  }
 
   /** "Heute" / "Morgen" in front of the date, otherwise nothing. */
   protected readonly dayLabelKey = computed(() => {
