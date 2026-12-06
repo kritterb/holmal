@@ -112,7 +112,7 @@
     "menuEntry": "Mit Alexa hinzufügen",
     "back": "Zurück",
     "title": "Mit Alexa hinzufügen",
-    "intro": "Sag „Alexa, sag Holmal Milch und Eier“. Funktioniert auf allen Echos, die mit eurem Amazon-Konto verbunden sind.",
+    "intro": "Sag „Alexa, sag hol mal Milch und Eier“. Funktioniert auf allen Echos, die mit eurem Amazon-Konto verbunden sind.",
     "keyHeading": "Schlüssel für Alexa erstellen",
     "keyIntro": "Damit darf der Alexa-Skill Artikel auf eure Liste setzen. Gib ihm einen Namen, damit du ihn später wiedererkennst.",
     "keyNameLabel": "Name des Schlüssels",
@@ -127,7 +127,7 @@
       "interactionModel": "Füge unter „Interaction Model → JSON Editor“ das Sprachmodell aus alexa/interaction-model.de-DE.json ein, dann „Save“ und „Build skill“.",
       "endpoint": "Wähle unter „Endpoint“ HTTPS, trage diese Adresse ein und wähle beim Zertifikat die Wildcard-Option:",
       "secrets": "Hinterlege im Supabase-Dashboard unter „Edge Functions → Secrets“:",
-      "test": "Stelle im Reiter „Test“ auf „Development“ und tippe „sag holmal milch und eier“."
+      "test": "Stelle im Reiter „Test“ auf „Development“ und tippe „sag hol mal milch und eier“."
     },
     "fields": {
       "endpoint": "Endpoint (Default Region)",
@@ -137,11 +137,11 @@
     "fullGuide": "Die ausführliche Anleitung mit Hilfe bei Problemen steht im Projekt unter alexa/README.md.",
     "useHeading": "So nutzt ihr es",
     "examples": {
-      "oneShot": "„Alexa, sag Holmal Milch und Eier“",
-      "weNeed": "„Alexa, sag Holmal, wir brauchen Brot“",
-      "open": "„Alexa, öffne Holmal“ – Alexa fragt nach – „Butter und Käse“"
+      "oneShot": "„Alexa, sag hol mal Milch und Eier“",
+      "weNeed": "„Alexa, sag hol mal, wir brauchen Brot“",
+      "open": "„Alexa, öffne hol mal“ – Alexa fragt nach – „Butter und Käse“"
     },
-    "ownListHint": "Ohne „Holmal“ landen die Artikel in Alexas eigener Einkaufsliste, nicht in holmal.",
+    "ownListHint": "Ohne „hol mal“ landen die Artikel in Alexas eigener Einkaufsliste, nicht in holmal.",
     "myKeys": "Deine Schlüssel",
     "lastUsed": "Zuletzt benutzt: {{ date }}",
     "neverUsed": "Noch nicht benutzt",
