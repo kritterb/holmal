@@ -246,6 +246,33 @@ export type Database = {
           },
         ];
       };
+      shopping_list_visits: {
+        Row: {
+          last_seen_at: string;
+          list_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          last_seen_at?: string;
+          list_id: string;
+          user_id: string;
+        };
+        Update: {
+          last_seen_at?: string;
+          list_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'shopping_list_visits_list_id_fkey';
+            columns: ['list_id'];
+            isOneToOne: false;
+            referencedRelation: 'shopping_lists';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       shopping_lists: {
         Row: {
           created_at: string;
@@ -302,6 +329,7 @@ export type Database = {
           user_id: string;
         }[];
       };
+      mark_list_seen: { Args: { target_list_id: string }; Returns: string };
       save_meal: {
         Args: {
           description?: string;
