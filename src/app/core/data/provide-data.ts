@@ -10,6 +10,9 @@ import { SupabaseHouseholdRepository } from '../../features/household/data/supab
 import { LocalShoppingRepository } from '../../features/shopping/data/local-shopping-repository';
 import { ShoppingRepository } from '../../features/shopping/data/shopping-repository';
 import { SupabaseShoppingRepository } from '../../features/shopping/data/supabase-shopping-repository';
+import { ApiTokenRepository } from '../../features/voice/data/api-token-repository';
+import { MockApiTokenRepository } from '../../features/voice/data/mock-api-token-repository';
+import { SupabaseApiTokenRepository } from '../../features/voice/data/supabase-api-token-repository';
 
 /**
  * Chooses the backend for login and data, based on the build environment:
@@ -23,6 +26,7 @@ export function provideData(): Provider[] {
       { provide: AuthService, useClass: MockAuthService },
       { provide: HouseholdRepository, useClass: MockHouseholdRepository },
       { provide: ShoppingRepository, useClass: LocalShoppingRepository },
+      { provide: ApiTokenRepository, useClass: MockApiTokenRepository },
     ];
   }
 
@@ -31,5 +35,6 @@ export function provideData(): Provider[] {
     { provide: AuthService, useClass: SupabaseAuthService },
     { provide: HouseholdRepository, useClass: SupabaseHouseholdRepository },
     { provide: ShoppingRepository, useClass: SupabaseShoppingRepository },
+    { provide: ApiTokenRepository, useClass: SupabaseApiTokenRepository },
   ];
 }

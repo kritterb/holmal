@@ -33,6 +33,37 @@ export type Database = {
   };
   public: {
     Tables: {
+      api_tokens: {
+        Row: {
+          created_at: string;
+          id: string;
+          label: string;
+          last_used_at: string | null;
+          token_hash: string;
+          token_hint: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          label: string;
+          last_used_at?: string | null;
+          token_hash: string;
+          token_hint: string;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          label?: string;
+          last_used_at?: string | null;
+          token_hash?: string;
+          token_hint?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       household_members: {
         Row: {
           display_name: string | null;
@@ -162,6 +193,11 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      add_items_by_voice: {
+        Args: { items: string; language?: string; token: string };
+        Returns: Json;
+      };
+      create_api_token: { Args: { label: string }; Returns: string };
       create_household: {
         Args: { first_list_name: string; household_name: string };
         Returns: string;

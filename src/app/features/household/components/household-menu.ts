@@ -1,5 +1,5 @@
 import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AuthService } from '../../../core/auth/auth-service';
 import { ChangePasswordForm } from '../../auth/components/change-password-form';
@@ -17,7 +17,7 @@ const COPIED_HINT_DURATION_MS = 2000;
  */
 @Component({
   selector: 'app-household-menu',
-  imports: [ChangePasswordForm, MemberList, TranslocoPipe],
+  imports: [ChangePasswordForm, MemberList, RouterLink, TranslocoPipe],
   template: `
     <button
       type="button"
@@ -92,6 +92,15 @@ const COPIED_HINT_DURATION_MS = 2000;
           </div>
 
           <app-member-list class="block border-t border-line pt-3" />
+
+          <a
+            routerLink="/siri"
+            class="-mx-1 flex items-center justify-between rounded-xl border-t border-line px-1 pt-3 text-[15px]"
+            (click)="close()"
+          >
+            <span>🎙️ {{ 'voice.menuEntry' | transloco }}</span>
+            <span class="text-ink-muted" aria-hidden="true">›</span>
+          </a>
 
           <div class="space-y-1 border-t border-line pt-3 text-sm">
             <p class="truncate text-ink-muted">
