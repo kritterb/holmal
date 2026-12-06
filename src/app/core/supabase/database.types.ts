@@ -35,6 +35,7 @@ export type Database = {
     Tables: {
       household_members: {
         Row: {
+          display_name: string | null;
           household_id: string;
           joined_at: string;
           role: string;
@@ -42,12 +43,14 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          display_name?: string | null;
           household_id: string;
           joined_at?: string;
           role?: string;
           user_id: string;
         };
         Update: {
+          display_name?: string | null;
           household_id?: string;
           joined_at?: string;
           role?: string;
@@ -164,6 +167,16 @@ export type Database = {
         Returns: string;
       };
       join_household: { Args: { invite_code: string }; Returns: string };
+      list_household_members: {
+        Args: { target_household_id: string };
+        Returns: {
+          display_name: string;
+          is_me: boolean;
+          joined_at: string;
+          role: string;
+          user_id: string;
+        }[];
+      };
     };
     Enums: {
       [_ in never]: never;
