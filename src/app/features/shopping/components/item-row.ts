@@ -8,7 +8,9 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { DatePipe } from '@angular/common';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { fromIsoDate } from '../../../shared/dates';
 import { ShoppingItem } from '../shopping-item';
 import { SwipeToDelete } from './swipe-to-delete';
 
@@ -24,7 +26,7 @@ const TRASH_ICON_PATH =
  */
 @Component({
   selector: 'app-item-row',
-  imports: [SwipeToDelete, TranslocoPipe],
+  imports: [DatePipe, SwipeToDelete, TranslocoPipe],
   template: `
     <div
       class="relative flex min-h-14 items-center overflow-hidden rounded-2xl"
@@ -86,6 +88,14 @@ const TRASH_ICON_PATH =
           class="relative flex w-full items-center rounded-2xl bg-surface"
           (swipedAway)="removed.emit()"
         >
+          @if (isNew()) {
+            <!-- Marks items added by others or the meal plan since the last visit. -->
+            <span
+              class="absolute inset-y-2.5 left-0 w-1 rounded-r-full bg-accent"
+              [attr.aria-label]="'item.new' | transloco"
+              role="img"
+            ></span>
+          }
           <button
             type="button"
             class="flex min-h-14 flex-1 items-center gap-3.5 py-3 pl-4 text-left"
@@ -117,7 +127,18 @@ const TRASH_ICON_PATH =
                 class="size-6 shrink-0 rounded-full border-2 border-ink-muted/50"
                 aria-hidden="true"
               ></span>
-              <span class="flex-1 text-[17px] leading-snug">{{ item().name }}</span>
+              <span class="min-w-0 flex-1">
+                <span class="block text-[17px] leading-snug">{{ item().name }}</span>
+                @if (item().neededFor.length > 0) {
+                  <span class="block truncate text-xs text-ink-muted">
+                    {{ 'item.neededFor' | transloco }}
+                    @for (meal of item().neededFor; track meal.date; let last = $last) {
+                      {{ meal.title }} · {{ asDate(meal.date) | date: 'EEE' : undefined : language
+                      }}{{ last ? '' : ',' }}
+                    }
+                  </span>
+                }
+              </span>
             }
           </button>
           <button
@@ -148,6 +169,8 @@ const TRASH_ICON_PATH =
 })
 export class ItemRow {
   readonly item = input.required<ShoppingItem>();
+  /** Added by someone else or the meal plan since the last visit. */
+  readonly isNew = input(false);
 
   readonly doneToggled = output();
   readonly renamed = output<string>();
@@ -155,6 +178,9 @@ export class ItemRow {
 
   protected readonly isEditing = signal(false);
   protected readonly trashIconPath = TRASH_ICON_PATH;
+
+  protected readonly language = inject(TranslocoService).getActiveLang();
+  protected readonly asDate = fromIsoDate;
 
   private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly nameInput = viewChild<ElementRef<HTMLInputElement>>('nameInput');

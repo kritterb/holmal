@@ -1,9 +1,10 @@
-import { StopWatching } from '../../core/data/stop-watching';
 import { computed, DOCUMENT, inject, Service, signal } from '@angular/core';
+import { AuthService } from '../../core/auth/auth-service';
+import { StopWatching } from '../../core/data/stop-watching';
 import { Subject } from 'rxjs';
 import { COMMON_ITEMS } from './common-items';
 import { RemoteItemChange, ShoppingRepository } from './data/shopping-repository';
-import { normalizeItemName, ShoppingItem } from './shopping-item';
+import { newShoppingItem, normalizeItemName, ShoppingItem } from './shopping-item';
 
 export type AddOutcome = 'added' | 'put-back' | 'already-on-list';
 
@@ -20,24 +21,32 @@ interface ItemChange {
 
 const SUGGESTION_LIMIT = 6;
 
+/** Live updates arrive one item at a time; wait a moment before reloading the meal hints. */
+const MEAL_HINT_RELOAD_DELAY_MS = 500;
+
 /**
  * State of the shopping list that is currently open.
  * - Own changes show up immediately and are saved in the background (optimistic updates).
  * - Changes by others arrive live and are merged in.
  * - When the app comes back to the foreground or online, the list is reloaded,
  *   in case live updates were missed in the meantime.
+ * - Each visit is recorded, so items that are new since the last visit can be highlighted.
  */
 @Service()
 export class ShoppingListStore {
   private readonly repository = inject(ShoppingRepository);
+  private readonly auth = inject(AuthService);
   private readonly document = inject(DOCUMENT);
 
   private readonly items = signal<ShoppingItem[]>([]);
   private readonly lastChange = signal<ItemChange | null>(null);
   private readonly syncFailedEvents = new Subject<void>();
+  /** When the user saw the list before the current visit; null on the first visit ever. */
+  private readonly previouslySeenAt = signal<number | null>(null);
 
   private openListId: string | null = null;
   private stopWatchingChanges?: StopWatching;
+  private mealHintReloadTimer?: ReturnType<typeof setTimeout>;
 
   readonly isLoaded = signal(false);
 
@@ -51,6 +60,25 @@ export class ShoppingListStore {
       .sort((a, b) => b.updatedAt - a.updatedAt),
   );
 
+  /**
+   * Open items that are new since the user's previous visit: added by the meal plan
+   * or by someone else. Their own additions are not highlighted.
+   */
+  readonly newItemIds = computed<ReadonlySet<string>>(() => {
+    const seenAt = this.previouslySeenAt();
+    const myUserId = this.auth.user()?.id;
+    if (seenAt === null) {
+      return new Set(); // first visit: nothing to compare with
+    }
+    return new Set(
+      this.openItems()
+        .filter(
+          (item) => item.createdAt > seenAt && (item.addedByPlan || item.createdBy !== myUserId),
+        )
+        .map((item) => item.id),
+    );
+  });
+
   /** Emits when loading or saving failed, e.g. because the phone is offline. */
   readonly syncFailed = this.syncFailedEvents.asObservable();
 
@@ -59,6 +87,7 @@ export class ShoppingListStore {
     window?.addEventListener('online', () => void this.reload());
     this.document.addEventListener('visibilitychange', () => {
       if (this.document.visibilityState === 'visible') {
+        void this.startVisit();
         void this.reload();
       }
     });
@@ -68,7 +97,7 @@ export class ShoppingListStore {
   async openList(listId: string): Promise<void> {
     if (listId === this.openListId) {
       // Coming back to the list (e.g. from the meal plan): pick up what changed meanwhile.
-      await this.reload();
+      await Promise.all([this.startVisit(), this.reload()]);
       return;
     }
     this.closeList();
@@ -76,7 +105,7 @@ export class ShoppingListStore {
     this.stopWatchingChanges = this.repository.watchChanges(listId, (change) =>
       this.applyRemoteChange(change),
     );
-    await this.reload();
+    await Promise.all([this.startVisit(), this.reload()]);
   }
 
   closeList(): void {
@@ -85,7 +114,9 @@ export class ShoppingListStore {
     this.openListId = null;
     this.items.set([]);
     this.lastChange.set(null);
+    this.previouslySeenAt.set(null);
     this.isLoaded.set(false);
+    clearTimeout(this.mealHintReloadTimer);
   }
 
   /**
@@ -110,11 +141,7 @@ export class ShoppingListStore {
       return { outcome: 'put-back', item: itemBackOnList };
     }
 
-    const newItem = this.withTimestamp({
-      id: crypto.randomUUID(),
-      name,
-      isDone: false,
-    });
+    const newItem = newShoppingItem(name, { createdBy: this.auth.user()?.id ?? null });
     this.commit({ before: null, after: newItem });
     return { outcome: 'added', item: newItem };
   }
@@ -180,12 +207,40 @@ export class ShoppingListStore {
     }
   }
 
+  /** Remembers the previous visit (for highlighting) and records this one. */
+  private async startVisit(): Promise<void> {
+    const listId = this.openListId;
+    if (!listId) {
+      return;
+    }
+    try {
+      const previouslySeenAt = await this.repository.markListSeen(listId);
+      if (listId === this.openListId) {
+        this.previouslySeenAt.set(previouslySeenAt);
+      }
+    } catch {
+      // Highlighting is a nice-to-have; the list works without it.
+    }
+  }
+
   private applyRemoteChange(change: RemoteItemChange): void {
     if (change.kind === 'saved') {
-      this.items.update((items) => upsert(items, change.item));
+      const known = this.findById(change.item.id);
+      // Live updates don't say which meals an item is for: keep what we knew, or fetch it.
+      const neededFor =
+        change.item.neededFor.length > 0 ? change.item.neededFor : (known?.neededFor ?? []);
+      this.items.update((items) => upsert(items, { ...change.item, neededFor }));
+      if (change.item.addedByPlan && neededFor.length === 0) {
+        this.reloadMealHintsSoon();
+      }
     } else {
       this.items.update((items) => items.filter((item) => item.id !== change.itemId));
     }
+  }
+
+  private reloadMealHintsSoon(): void {
+    clearTimeout(this.mealHintReloadTimer);
+    this.mealHintReloadTimer = setTimeout(() => void this.reload(), MEAL_HINT_RELOAD_DELAY_MS);
   }
 
   private changeItem(itemId: string, change: (item: ShoppingItem) => ShoppingItem): void {
@@ -228,7 +283,7 @@ export class ShoppingListStore {
     return this.items().find((item) => item.name.toLowerCase() === name.toLowerCase());
   }
 
-  private withTimestamp(item: Omit<ShoppingItem, 'updatedAt'>): ShoppingItem {
+  private withTimestamp(item: ShoppingItem): ShoppingItem {
     return { ...item, updatedAt: Date.now() };
   }
 }

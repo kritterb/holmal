@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { StopWatching } from '../../../core/data/stop-watching';
 import { ShoppingRepository } from '../../shopping/data/shopping-repository';
+import { newShoppingItem } from '../../shopping/shopping-item';
 import { Meal, MealDraft } from '../meal';
 import { MealRepository, RemoteMealChange } from './meal-repository';
 
@@ -50,14 +51,13 @@ export class MockMealRepository extends MealRepository {
       if (existing && !existing.isDone) {
         continue;
       }
-      const id = existing?.id ?? crypto.randomUUID();
-      await this.shoppingRepository.saveItem(MOCK_LIST_ID, {
-        id,
-        name: existing?.name ?? ingredient,
-        isDone: false,
-        updatedAt: Date.now(),
+      const item = newShoppingItem(existing?.name ?? ingredient, {
+        ...(existing && { id: existing.id }), // reopen a bought item instead of adding a duplicate
+        addedByPlan: true,
+        neededFor: [{ title: meal.title, date: meal.date }],
       });
-      addedIds.push(id);
+      await this.shoppingRepository.saveItem(MOCK_LIST_ID, item);
+      addedIds.push(item.id);
     }
     this.writeAddedItems({ ...this.readAddedItems(), [meal.id]: addedIds });
   }

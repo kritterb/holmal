@@ -9,7 +9,8 @@
       "title": "All done",
       "hint": "Need something? Just type it below."
     },
-    "doneHeading": "Done ({{ count }})"
+    "doneHeading": "Done ({{ count }})",
+    "newCount": "{{ count }} new"
   },
   "addItem": {
     "placeholder": "What do you need?",
@@ -22,7 +23,9 @@
     "reopen": "Put {{ name }} back on the list",
     "edit": "Edit {{ name }}",
     "editInput": "Edit text",
-    "delete": "Delete {{ name }}"
+    "delete": "Delete {{ name }}",
+    "new": "new",
+    "neededFor": "for"
   },
   "toast": {
     "added": "{{ name }} added",

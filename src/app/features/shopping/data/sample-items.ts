@@ -1,4 +1,4 @@
-import { ShoppingItem } from '../shopping-item';
+import { newShoppingItem, ShoppingItem } from '../shopping-item';
 
 const OPEN_ITEMS = [
   'Bananen',
@@ -28,5 +28,5 @@ export function createSampleItems(): ShoppingItem[] {
 }
 
 function createItem(name: string, isDone: boolean, updatedAt: number): ShoppingItem {
-  return { id: crypto.randomUUID(), name, isDone, updatedAt };
+  return newShoppingItem(name, { isDone, updatedAt, createdAt: updatedAt });
 }

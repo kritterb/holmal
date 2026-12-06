@@ -2,12 +2,14 @@ import { StopWatching } from '../../../core/data/stop-watching';
 import { inject, Injectable } from '@angular/core';
 import { Tables } from '../../../core/supabase/database.types';
 import { SUPABASE_CLIENT } from '../../../core/supabase/supabase-client';
-import { ShoppingItem } from '../shopping-item';
+import { PlannedMealRef, ShoppingItem } from '../shopping-item';
 import { RemoteItemChange, ShoppingRepository } from './shopping-repository';
 
 type ItemRow = Tables<'shopping_items'>;
 
-const ITEM_COLUMNS = 'id, list_id, name, is_done, updated_at';
+// Includes the planned meals each item is needed for (via shopping_item_meals).
+const ITEM_COLUMNS =
+  'id, name, is_done, updated_at, created_at, created_by, added_by_plan, shopping_item_meals (meals (title, meal_date))';
 
 @Injectable()
 export class SupabaseShoppingRepository extends ShoppingRepository {
@@ -23,7 +25,24 @@ export class SupabaseShoppingRepository extends ShoppingRepository {
     if (error) {
       throw error;
     }
-    return data.map(toShoppingItem);
+    return data.map((row) =>
+      toShoppingItem(
+        row,
+        row.shopping_item_meals.flatMap((link) =>
+          link.meals ? [{ title: link.meals.title, date: link.meals.meal_date }] : [],
+        ),
+      ),
+    );
+  }
+
+  async markListSeen(listId: string): Promise<number | null> {
+    const { data: previouslySeenAt, error } = await this.supabase.rpc('mark_list_seen', {
+      target_list_id: listId,
+    });
+    if (error) {
+      throw error;
+    }
+    return previouslySeenAt ? Date.parse(previouslySeenAt) : null;
   }
 
   async saveItem(listId: string, item: ShoppingItem): Promise<void> {
@@ -76,13 +95,22 @@ export class SupabaseShoppingRepository extends ShoppingRepository {
   }
 }
 
+/** Live updates don't include the meals; the store keeps or reloads them. */
 function toShoppingItem(
-  row: Pick<ItemRow, 'id' | 'name' | 'is_done' | 'updated_at'>,
+  row: Pick<
+    ItemRow,
+    'id' | 'name' | 'is_done' | 'updated_at' | 'created_at' | 'created_by' | 'added_by_plan'
+  >,
+  neededFor: PlannedMealRef[] = [],
 ): ShoppingItem {
   return {
     id: row.id,
     name: row.name,
     isDone: row.is_done,
     updatedAt: Date.parse(row.updated_at),
+    createdAt: Date.parse(row.created_at),
+    createdBy: row.created_by,
+    addedByPlan: row.added_by_plan,
+    neededFor,
   };
 }
