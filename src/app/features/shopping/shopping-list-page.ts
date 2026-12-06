@@ -1,7 +1,9 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { joinNames } from '../../shared/join-names';
 import { HouseholdMenu } from '../household/components/household-menu';
+import { HouseholdMembersStore } from '../household/household-members-store';
 import { HouseholdStore } from '../household/household-store';
 import { AddItemBar } from './components/add-item-bar';
 import { DoneSection } from './components/done-section';
@@ -34,12 +36,25 @@ const TOAST_KEY_BY_OUTCOME: Record<AddOutcome, string> = {
 })
 export class ShoppingListPage {
   protected readonly store = inject(ShoppingListStore);
-  protected readonly activeList = inject(HouseholdStore).activeList;
+  private readonly householdStore = inject(HouseholdStore);
+  private readonly membersStore = inject(HouseholdMembersStore);
+  protected readonly activeList = this.householdStore.activeList;
   private readonly transloco = inject(TranslocoService);
 
   protected readonly newItemText = signal('');
   protected readonly suggestions = computed(() => this.store.suggestionsFor(this.newItemText()));
   protected readonly toast = signal<Toast | null>(null);
+
+  /** E.g. "Anna ist auch gerade hier", or null when nobody else has the app open. */
+  protected readonly othersOnlineText = computed(() => {
+    const names = this.membersStore.othersOnline().map((member) => member.displayName);
+    if (names.length === 0) {
+      return null;
+    }
+    const key = names.length === 1 ? 'members.alsoHere.one' : 'members.alsoHere.other';
+    const and = this.transloco.translate('members.and');
+    return this.transloco.translate(key, { names: joinNames(names, and) });
+  });
 
   private toastTimer?: ReturnType<typeof setTimeout>;
 
@@ -48,6 +63,13 @@ export class ShoppingListPage {
       const list = this.activeList();
       if (list) {
         void this.store.openList(list.id);
+      }
+    });
+
+    effect(() => {
+      const household = this.householdStore.household();
+      if (household) {
+        void this.membersStore.connect(household.id);
       }
     });
 

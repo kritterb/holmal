@@ -1,7 +1,8 @@
+import { StopWatching } from '../../../core/data/stop-watching';
 import { Injectable } from '@angular/core';
 import { ShoppingItem } from '../shopping-item';
 import { createSampleItems } from './sample-items';
-import { RemoteItemChange, ShoppingRepository, StopWatching } from './shopping-repository';
+import { RemoteItemChange, ShoppingRepository } from './shopping-repository';
 
 const STORAGE_KEY = 'holmal.mock.items';
 

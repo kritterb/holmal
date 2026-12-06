@@ -1,5 +1,6 @@
+import { StopWatching } from '../../core/data/stop-watching';
 import { TestBed } from '@angular/core/testing';
-import { RemoteItemChange, ShoppingRepository, StopWatching } from './data/shopping-repository';
+import { RemoteItemChange, ShoppingRepository } from './data/shopping-repository';
 import { ShoppingItem } from './shopping-item';
 import { ShoppingListStore } from './shopping-list-store';
 

@@ -10,6 +10,16 @@
         } @else {
           {{ 'shoppingList.openCount.other' | transloco: { count: store.openItems().length } }}
         }
+        @if (othersOnlineText(); as text) {
+          <span class="ml-1 whitespace-nowrap" animate.enter="toast-enter">
+            ·
+            <span
+              class="mr-0.5 inline-block size-2 rounded-full bg-success"
+              aria-hidden="true"
+            ></span>
+            {{ text }}
+          </span>
+        }
       </p>
     </div>
     <app-household-menu />

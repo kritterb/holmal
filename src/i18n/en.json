@@ -85,5 +85,18 @@
       "sameAsBefore": "That is your current password.",
       "failed": "Something went wrong. Please try again."
     }
+  },
+  "members": {
+    "heading": "Members",
+    "you": " (you)",
+    "online": "online",
+    "offline": "offline",
+    "rename": "Rename",
+    "yourName": "Your name",
+    "and": "and",
+    "alsoHere": {
+      "one": "{{ names }} is here too",
+      "other": "{{ names }} are here too"
+    }
   }
 }

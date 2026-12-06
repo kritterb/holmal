@@ -12,3 +12,11 @@ export interface Household {
   /** Oldest list first. */
   lists: ShoppingList[];
 }
+
+export interface HouseholdMember {
+  userId: string;
+  /** Chosen by the member; falls back to the part of their email before the @. */
+  displayName: string;
+  role: 'owner' | 'member';
+  isMe: boolean;
+}

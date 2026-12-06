@@ -1,7 +1,8 @@
+import { StopWatching } from '../../core/data/stop-watching';
 import { computed, DOCUMENT, inject, Service, signal } from '@angular/core';
 import { Subject } from 'rxjs';
 import { COMMON_ITEMS } from './common-items';
-import { RemoteItemChange, ShoppingRepository, StopWatching } from './data/shopping-repository';
+import { RemoteItemChange, ShoppingRepository } from './data/shopping-repository';
 import { normalizeItemName, ShoppingItem } from './shopping-item';
 
 export type AddOutcome = 'added' | 'put-back' | 'already-on-list';

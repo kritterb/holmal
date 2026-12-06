@@ -3,8 +3,10 @@ import { Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AuthService } from '../../../core/auth/auth-service';
 import { ChangePasswordForm } from '../../auth/components/change-password-form';
+import { HouseholdMembersStore } from '../household-members-store';
 import { ShoppingListStore } from '../../shopping/shopping-list-store';
 import { HouseholdStore } from '../household-store';
+import { MemberList } from './member-list';
 
 const COPIED_HINT_DURATION_MS = 2000;
 
@@ -15,7 +17,7 @@ const COPIED_HINT_DURATION_MS = 2000;
  */
 @Component({
   selector: 'app-household-menu',
-  imports: [ChangePasswordForm, TranslocoPipe],
+  imports: [ChangePasswordForm, MemberList, TranslocoPipe],
   template: `
     <button
       type="button"
@@ -89,6 +91,8 @@ const COPIED_HINT_DURATION_MS = 2000;
             </div>
           </div>
 
+          <app-member-list class="block border-t border-line pt-3" />
+
           <div class="space-y-1 border-t border-line pt-3 text-sm">
             <p class="truncate text-ink-muted">
               {{ 'household.signedInAs' | transloco: { email: auth.user()?.email } }}
@@ -137,6 +141,7 @@ export class HouseholdMenu {
   protected readonly auth = inject(AuthService);
   protected readonly householdStore = inject(HouseholdStore);
   private readonly shoppingListStore = inject(ShoppingListStore);
+  private readonly membersStore = inject(HouseholdMembersStore);
   private readonly transloco = inject(TranslocoService);
   private readonly router = inject(Router);
 
@@ -189,6 +194,7 @@ export class HouseholdMenu {
   protected async signOut(): Promise<void> {
     await this.auth.signOut();
     this.shoppingListStore.closeList();
+    this.membersStore.disconnect();
     this.householdStore.clear();
     await this.router.navigateByUrl('/login');
   }
