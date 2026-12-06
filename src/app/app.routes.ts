@@ -25,6 +25,15 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'siri',
+        title: 'holmal · Siri',
+        canActivate: [requireHousehold],
+        loadComponent: () =>
+          import('./features/voice/voice-assistant-page').then(
+            (module) => module.VoiceAssistantPage,
+          ),
+      },
+      {
         path: 'setup',
         title: 'holmal',
         canActivate: [requireNoHousehold],

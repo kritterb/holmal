@@ -98,5 +98,46 @@
       "one": "{{ names }} is here too",
       "other": "{{ names }} are here too"
     }
+  },
+  "common": {
+    "copy": "Copy",
+    "copied": "Copied"
+  },
+  "voice": {
+    "menuEntry": "Add with Siri",
+    "back": "Back",
+    "title": "Add with Siri",
+    "intro": "Say \"Hey Siri, holmal\" and then, for example, \"milk, eggs and bread\". Works on iPhone, Apple Watch, CarPlay and HomePod.",
+    "keyHeading": "Create a personal key",
+    "keyIntro": "It allows the shortcut to add items to your list. Give it a name, e.g. which device it is for.",
+    "keyNameLabel": "Key name",
+    "defaultLabel": "Siri",
+    "createKey": "Create",
+    "keyShownOnce": "Copy the key now. It is only shown this one time.",
+    "keyLabel": "Your key",
+    "shortcutHeading": "Set up the shortcut",
+    "steps": {
+      "create": "Open the Shortcuts app, tap + and name the shortcut \"holmal\". That name is what you say to Siri.",
+      "ask": "Add the action \"Ask for Input\" with the prompt \"What should go on the list?\"",
+      "request": "Add \"Get Contents of URL\" and use these values (add a header named \"apikey\"):",
+      "body": "Set \"Request Body\" to JSON and add three text fields:",
+      "dictionary": "Add \"Get Dictionary Value\" with the key \"message\".",
+      "showResult": "Add \"Show Result\" so Siri reads out the answer."
+    },
+    "fields": {
+      "url": "URL",
+      "method": "Method",
+      "apiKeyHeader": "Header \"apikey\"",
+      "tokenValue": "your key from step 1",
+      "itemsValue": "the answer from step 2 (pick it as a variable)"
+    },
+    "tryIt": "Try it: \"Hey Siri, holmal\" – Siri asks – \"milk and eggs\". The items show up in the app right away.",
+    "homePodHeading": "Use it on HomePod",
+    "homePodHint": "Open the Home app → Home Settings → your profile → \"Personal Requests\" and turn them on for the HomePod. It then runs your shortcuts when it recognizes your voice.",
+    "myKeys": "Your keys",
+    "lastUsed": "Last used: {{ date }}",
+    "neverUsed": "Not used yet",
+    "revoke": "Revoke",
+    "error": "Something went wrong. Please try again."
   }
 }

@@ -29,6 +29,15 @@ Im Mock-Modus liegen die Daten nur im Browser. Zurücksetzen: localStorage-Eintr
 
 **Neue Person freischalten:** Supabase-Dashboard → Authentication → Users → _Add user_ → _Create new user_: E-Mail und ein Startpasswort (mindestens 8 Zeichen) eintragen, „Auto Confirm User“ an. Die Person meldet sich damit an, ändert das Passwort im Menü (Personen-Symbol oben rechts → „Passwort ändern“) und tritt mit dem Einladungscode eurem Haushalt bei.
 
+## Sprachassistenten (Siri)
+
+Artikel lassen sich per Siri-Kurzbefehl hinzufügen, auch über den HomePod. Die Einrichtung steht in der App unter Menü → „Mit Siri hinzufügen“.
+
+- Jede Person erstellt dort einen persönlichen Schlüssel (`api_tokens`, nur der SHA-256-Hash wird gespeichert, jederzeit widerrufbar).
+- Der Kurzbefehl ruft `POST /rest/v1/rpc/add_items_by_voice` mit Header `apikey` (Publishable Key) und JSON `{ "token", "items", "language" }` auf.
+- `items` ist freier Text: „Milch, Eier und Brot“ wird in drei Artikel zerlegt. Die Antwort enthält `message`, einen Satz, den Siri vorliest.
+- Dieselbe Funktion kann später auch Alexa, ein MCP-Server oder KI nutzen.
+
 ## Deployment (Vercel)
 
 Vercel baut die App automatisch aus GitHub (Einstellungen in `vercel.json`):

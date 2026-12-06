@@ -98,5 +98,46 @@
       "one": "{{ names }} ist auch gerade hier",
       "other": "{{ names }} sind auch gerade hier"
     }
+  },
+  "common": {
+    "copy": "Kopieren",
+    "copied": "Kopiert"
+  },
+  "voice": {
+    "menuEntry": "Mit Siri hinzufügen",
+    "back": "Zurück",
+    "title": "Mit Siri hinzufügen",
+    "intro": "Sag „Hey Siri, holmal“ und dann zum Beispiel „Milch, Eier und Brot“. Funktioniert auf iPhone, Apple Watch, CarPlay und HomePod.",
+    "keyHeading": "Persönlichen Schlüssel erstellen",
+    "keyIntro": "Damit darf der Kurzbefehl Artikel auf deine Liste setzen. Gib ihm einen Namen, z. B. für welches Gerät er ist.",
+    "keyNameLabel": "Name des Schlüssels",
+    "defaultLabel": "Siri",
+    "createKey": "Erstellen",
+    "keyShownOnce": "Kopiere den Schlüssel jetzt. Er wird nur dieses eine Mal angezeigt.",
+    "keyLabel": "Dein Schlüssel",
+    "shortcutHeading": "Kurzbefehl einrichten",
+    "steps": {
+      "create": "Öffne die Kurzbefehle-App, tippe auf + und nenne den Kurzbefehl „holmal“. Mit diesem Namen rufst du ihn später über Siri auf.",
+      "ask": "Füge die Aktion „Nach Eingabe fragen“ hinzu, Frage: „Was soll auf die Liste?“",
+      "request": "Füge „Inhalte von URL abrufen“ hinzu und übernimm diese Werte (unter „Header“ einen Eintrag „apikey“ anlegen):",
+      "body": "Stelle den Inhalt der Anfrage auf „JSON“ und lege drei Textfelder an:",
+      "dictionary": "Füge „Wörterbuchwert abrufen“ hinzu, Schlüssel: „message“.",
+      "showResult": "Füge „Ergebnis anzeigen“ hinzu. Siri liest damit die Antwort vor."
+    },
+    "fields": {
+      "url": "URL",
+      "method": "Methode",
+      "apiKeyHeader": "Header „apikey“",
+      "tokenValue": "dein Schlüssel aus Schritt 1",
+      "itemsValue": "die Antwort aus Schritt 2 (als Variable auswählen)"
+    },
+    "tryIt": "Ausprobieren: „Hey Siri, holmal“ – Siri fragt nach – „Milch und Eier“. Die Artikel erscheinen sofort in der App.",
+    "homePodHeading": "Auf dem HomePod nutzen",
+    "homePodHint": "Öffne die Home-App → Home-Einstellungen → dein Profil → „Persönliche Anfragen“ und aktiviere sie für den HomePod. Dann führt er deine Kurzbefehle aus, wenn er deine Stimme erkennt.",
+    "myKeys": "Deine Schlüssel",
+    "lastUsed": "Zuletzt benutzt: {{ date }}",
+    "neverUsed": "Noch nicht benutzt",
+    "revoke": "Widerrufen",
+    "error": "Das hat nicht geklappt. Bitte versuch es noch einmal."
   }
 }

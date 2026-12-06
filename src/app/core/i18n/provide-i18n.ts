@@ -1,3 +1,5 @@
+import { registerLocaleData } from '@angular/common';
+import localeDe from '@angular/common/locales/de';
 import { DOCUMENT, inject, isDevMode, provideAppInitializer } from '@angular/core';
 import { provideTransloco, TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
@@ -9,6 +11,9 @@ import { DEFAULT_LANGUAGE, pickLanguage, SUPPORTED_LANGUAGES } from './languages
  * translations are loaded before the app starts, so texts never flicker.
  */
 export function provideI18n() {
+  // German date and number formats for Angular pipes (English is built in).
+  registerLocaleData(localeDe);
+
   return [
     provideTransloco({
       config: {

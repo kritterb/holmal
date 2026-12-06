@@ -1,0 +1,118 @@
+<div
+  class="mx-auto min-h-dvh max-w-xl px-5 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-[calc(env(safe-area-inset-bottom)+2rem)]"
+>
+  <a routerLink="/" class="text-button -ml-2 inline-block">‹ {{ 'voice.back' | transloco }}</a>
+
+  <h1 class="mt-2 text-[28px] font-bold tracking-tight">{{ 'voice.title' | transloco }}</h1>
+  <p class="mt-1 text-ink-muted">{{ 'voice.intro' | transloco }}</p>
+
+  <!-- Step 1: personal key -->
+  <section class="mt-8 rounded-2xl bg-surface p-4">
+    <h2 class="font-semibold">1. {{ 'voice.keyHeading' | transloco }}</h2>
+
+    @if (newToken(); as token) {
+      <p class="mt-1 text-sm text-ink-muted">{{ 'voice.keyShownOnce' | transloco }}</p>
+      <app-copy-field class="mt-3" [label]="'voice.keyLabel' | transloco" [value]="token" />
+    } @else {
+      <p class="mt-1 text-sm text-ink-muted">{{ 'voice.keyIntro' | transloco }}</p>
+      <form class="mt-3 flex gap-2" (submit)="createToken($event)">
+        <input
+          #labelInput
+          class="text-field h-11 flex-1 bg-canvas"
+          maxlength="40"
+          [attr.aria-label]="'voice.keyNameLabel' | transloco"
+          [value]="newTokenLabel()"
+          (input)="newTokenLabel.set(labelInput.value)"
+        />
+        <button
+          type="submit"
+          class="primary-button h-11 w-auto shrink-0 px-4"
+          [disabled]="isBusy() || !newTokenLabel().trim()"
+        >
+          {{ 'voice.createKey' | transloco }}
+        </button>
+      </form>
+    }
+  </section>
+
+  <!-- Step 2: shortcut -->
+  <section class="mt-4 rounded-2xl bg-surface p-4">
+    <h2 class="font-semibold">2. {{ 'voice.shortcutHeading' | transloco }}</h2>
+    <ol class="mt-3 list-decimal space-y-3 pl-5 text-[15px] marker:text-ink-muted">
+      <li>{{ 'voice.steps.create' | transloco }}</li>
+      <li>{{ 'voice.steps.ask' | transloco }}</li>
+      <li>
+        {{ 'voice.steps.request' | transloco }}
+        <div class="mt-2 space-y-2">
+          <app-copy-field [label]="'voice.fields.url' | transloco" [value]="endpoint.url" />
+          <app-copy-field [label]="'voice.fields.method' | transloco" value="POST" />
+          <app-copy-field
+            [label]="'voice.fields.apiKeyHeader' | transloco"
+            [value]="endpoint.apiKey"
+          />
+        </div>
+      </li>
+      <li>
+        {{ 'voice.steps.body' | transloco }}
+        <ul class="mt-2 space-y-1 text-sm text-ink-muted">
+          <li><code class="text-ink">token</code> → {{ 'voice.fields.tokenValue' | transloco }}</li>
+          <li><code class="text-ink">items</code> → {{ 'voice.fields.itemsValue' | transloco }}</li>
+          <li>
+            <code class="text-ink">language</code> → <code class="text-ink">{{ language }}</code>
+          </li>
+        </ul>
+      </li>
+      <li>{{ 'voice.steps.dictionary' | transloco }}</li>
+      <li>{{ 'voice.steps.showResult' | transloco }}</li>
+    </ol>
+    <p class="mt-4 text-sm text-ink-muted">{{ 'voice.tryIt' | transloco }}</p>
+  </section>
+
+  <!-- Step 3: HomePod -->
+  <section class="mt-4 rounded-2xl bg-surface p-4">
+    <h2 class="font-semibold">3. {{ 'voice.homePodHeading' | transloco }}</h2>
+    <p class="mt-1 text-[15px]">{{ 'voice.homePodHint' | transloco }}</p>
+  </section>
+
+  <!-- Existing keys -->
+  @if (tokens().length > 0) {
+    <section class="mt-8">
+      <h2 class="px-1 text-xs font-semibold tracking-wider text-ink-muted uppercase">
+        {{ 'voice.myKeys' | transloco }}
+      </h2>
+      <ul class="mt-2 space-y-1.5">
+        @for (token of tokens(); track token.id) {
+          <li class="flex items-center gap-3 rounded-2xl bg-surface py-2.5 pr-2 pl-4">
+            <div class="min-w-0 flex-1">
+              <p class="truncate">
+                {{ token.label }} <code class="text-sm text-ink-muted">{{ token.hint }}…</code>
+              </p>
+              <p class="text-xs text-ink-muted">
+                @if (token.lastUsedAt; as lastUsedAt) {
+                  {{
+                    'voice.lastUsed'
+                      | transloco: { date: (lastUsedAt | date: 'short' : undefined : language) }
+                  }}
+                } @else {
+                  {{ 'voice.neverUsed' | transloco }}
+                }
+              </p>
+            </div>
+            <button
+              type="button"
+              class="text-button shrink-0 text-sm text-danger"
+              [disabled]="isBusy()"
+              (click)="revokeToken(token)"
+            >
+              {{ 'voice.revoke' | transloco }}
+            </button>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (hasError()) {
+    <p class="mt-4 text-center text-danger" role="alert">{{ 'voice.error' | transloco }}</p>
+  }
+</div>
