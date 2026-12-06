@@ -1,14 +1,16 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, input, linkedSignal, output } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { fromIsoDate } from '../../../shared/dates';
 import { Meal, MealDraft } from '../meal';
+import { MealPreferences } from '../meal-preferences';
 import { MealEditor } from './meal-editor';
+import { PreferencePicker } from './preference-picker';
 
 /** One day of the plan: the planned lunch, or an invitation to plan one. */
 @Component({
   selector: 'app-day-card',
-  imports: [DatePipe, MealEditor, TranslocoPipe],
+  imports: [DatePipe, MealEditor, PreferencePicker, TranslocoPipe],
   template: `
     <article class="rounded-2xl bg-surface px-4 py-3" [class.opacity-60]="isPast()">
       <header class="flex items-baseline justify-between gap-2">
@@ -18,7 +20,7 @@ import { MealEditor } from './meal-editor';
           }
           {{ asDate() | date: 'EEEE, d. MMMM' : undefined : language() }}
         </h3>
-        @if (!isEditing() && !isSuggesting() && meal(); as plannedMeal) {
+        @if (!isEditing() && meal(); as plannedMeal) {
           <div class="-mt-1 -mr-2 flex shrink-0">
             <button
               type="button"
@@ -26,7 +28,8 @@ import { MealEditor } from './meal-editor';
               [attr.aria-label]="
                 'plan.ai.newSuggestionFor' | transloco: { title: plannedMeal.title }
               "
-              (click)="suggestionRequested.emit()"
+              [attr.aria-expanded]="isShowingOptions()"
+              (click)="optionsToggled.emit()"
             >
               <svg
                 class="size-5"
@@ -120,10 +123,35 @@ import { MealEditor } from './meal-editor';
           <button
             type="button"
             class="shrink-0 rounded-full border border-line px-3 py-1.5 text-sm"
-            (click)="suggestionRequested.emit()"
+            (click)="suggestionRequested.emit(defaultPreferences())"
           >
             ✨ {{ 'plan.ai.suggest' | transloco }}
           </button>
+        </div>
+      }
+
+      @if (isShowingOptions()) {
+        <!-- Preferences for this day only; stays open so you can ask again with one tap. -->
+        <div class="mt-3 rounded-xl bg-canvas/60 p-3">
+          <p class="mb-2 text-sm text-ink-muted">{{ 'plan.ai.optionsForThisDay' | transloco }}</p>
+          <app-preference-picker [(preferences)]="dayPreferences" />
+          <div class="mt-3 flex items-center justify-end gap-2">
+            <button
+              type="button"
+              class="text-button text-ink-muted"
+              (click)="optionsToggled.emit()"
+            >
+              {{ 'plan.ai.closeOptions' | transloco }}
+            </button>
+            <button
+              type="button"
+              class="primary-button h-10 w-auto px-4 text-[15px]"
+              [disabled]="isSuggesting()"
+              (click)="suggestionRequested.emit(dayPreferences())"
+            >
+              {{ 'plan.ai.newSuggestion' | transloco }}
+            </button>
+          </div>
         </div>
       }
     </article>
@@ -136,14 +164,20 @@ export class DayCard {
   readonly isEditing = input(false);
   /** The AI is coming up with a meal for this day. */
   readonly isSuggesting = input(false);
+  /** The options bar for a new suggestion is open. */
+  readonly isShowingOptions = input(false);
+  /** The household's usual preferences; changes in the options bar apply to this day only. */
+  readonly defaultPreferences = input.required<MealPreferences>();
   readonly language = input('de');
 
   readonly editRequested = output();
-  readonly suggestionRequested = output();
+  readonly suggestionRequested = output<MealPreferences>();
+  readonly optionsToggled = output();
   readonly editCancelled = output();
   readonly saved = output<MealDraft>();
   readonly deleted = output();
 
+  protected readonly dayPreferences = linkedSignal(() => this.defaultPreferences());
   protected readonly asDate = computed(() => fromIsoDate(this.date()));
   protected readonly isPast = computed(() => this.date() < this.today());
 

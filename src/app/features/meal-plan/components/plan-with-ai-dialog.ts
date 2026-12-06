@@ -2,6 +2,7 @@ import { Component, ElementRef, input, output, signal, viewChild } from '@angula
 import { TranslocoPipe } from '@jsverse/transloco';
 import { addDays, fromIsoDate } from '../../../shared/dates';
 import { MealPreferences } from '../meal-preferences';
+import { PreferencePicker } from './preference-picker';
 
 export interface PlanWithAiRequest {
   start: string;
@@ -20,7 +21,7 @@ const DAY_COUNTS = [3, 5, 7] as const;
  */
 @Component({
   selector: 'app-plan-with-ai-dialog',
-  imports: [TranslocoPipe],
+  imports: [PreferencePicker, TranslocoPipe],
   template: `
     <dialog
       #dialog
@@ -76,49 +77,7 @@ const DAY_COUNTS = [3, 5, 7] as const;
           <legend class="mb-2 text-sm text-ink-muted">
             {{ 'plan.ai.preferences' | transloco }}
           </legend>
-          <div class="flex flex-wrap gap-2">
-            <button
-              type="button"
-              class="chip"
-              [attr.aria-pressed]="preferences().diet === 'vegetarian'"
-              (click)="toggleDiet('vegetarian')"
-            >
-              {{ 'plan.ai.vegetarian' | transloco }}
-            </button>
-            <button
-              type="button"
-              class="chip"
-              [attr.aria-pressed]="preferences().diet === 'vegan'"
-              (click)="toggleDiet('vegan')"
-            >
-              {{ 'plan.ai.vegan' | transloco }}
-            </button>
-            <button
-              type="button"
-              class="chip"
-              [attr.aria-pressed]="preferences().quick"
-              (click)="toggle('quick')"
-            >
-              {{ 'plan.ai.quick' | transloco }}
-            </button>
-            <button
-              type="button"
-              class="chip"
-              [attr.aria-pressed]="preferences().kidFriendly"
-              (click)="toggle('kidFriendly')"
-            >
-              {{ 'plan.ai.kidFriendly' | transloco }}
-            </button>
-          </div>
-          <input
-            #wishesInput
-            class="text-field mt-3 h-11 bg-canvas"
-            maxlength="200"
-            [attr.aria-label]="'plan.ai.wishes' | transloco"
-            [placeholder]="'plan.ai.wishesPlaceholder' | transloco"
-            [value]="preferences().wishes"
-            (input)="preferences.set({ ...preferences(), wishes: wishesInput.value })"
-          />
+          <app-preference-picker [(preferences)]="preferences" />
         </fieldset>
 
         <div class="flex items-center justify-end gap-2 pt-1">
@@ -190,17 +149,6 @@ export class PlanWithAiDialog {
 
   protected close(): void {
     this.dialog().nativeElement.close();
-  }
-
-  protected toggleDiet(diet: 'vegetarian' | 'vegan'): void {
-    this.preferences.update((current) => ({
-      ...current,
-      diet: current.diet === diet ? 'any' : diet,
-    }));
-  }
-
-  protected toggle(option: 'quick' | 'kidFriendly'): void {
-    this.preferences.update((current) => ({ ...current, [option]: !current[option] }));
   }
 
   /** A tap on the dimmed area hits the <dialog> itself; taps on its content hit inner elements. */

@@ -117,8 +117,13 @@ export class MealPlanStore {
   /**
    * Lets the AI plan the given days, replacing what is there. For a single day,
    * the current meal is passed as "rejected", so a new suggestion is really new.
+   * `preferences` defaults to the household's usual ones; a day can override them.
    */
-  async suggest(dates: string[], language: string): Promise<void> {
+  async suggest(
+    dates: string[],
+    language: string,
+    preferences: MealPreferences = this.preferences(),
+  ): Promise<void> {
     const householdId = this.householdId;
     if (!householdId || dates.length === 0) {
       return;
@@ -130,7 +135,7 @@ export class MealPlanStore {
       const outcome = await this.suggestionRepository.suggest({
         householdId,
         dates,
-        preferences: this.preferences(),
+        preferences,
         avoidTitles,
         language,
       });

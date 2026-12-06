@@ -201,7 +201,10 @@
         "dailyLimit": "That is enough suggestions for today. More tomorrow.",
         "unavailable": "The AI is not reachable right now. Please try again later.",
         "failed": "Something went wrong. Please try again."
-      }
+      },
+      "optionsForThisDay": "For this day only:",
+      "newSuggestion": "New suggestion",
+      "closeOptions": "Close"
     }
   },
   "selection": {

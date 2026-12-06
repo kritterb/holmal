@@ -201,7 +201,10 @@
         "dailyLimit": "Für heute sind genug Vorschläge geholt. Morgen geht es weiter.",
         "unavailable": "Die KI ist gerade nicht erreichbar. Bitte später noch einmal versuchen.",
         "failed": "Das hat nicht geklappt. Bitte versuch es noch einmal."
-      }
+      },
+      "optionsForThisDay": "Nur für diesen Tag:",
+      "newSuggestion": "Neuer Vorschlag",
+      "closeOptions": "Schließen"
     }
   },
   "selection": {
