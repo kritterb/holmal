@@ -139,5 +139,33 @@
     "neverUsed": "Not used yet",
     "revoke": "Revoke",
     "error": "Something went wrong. Please try again."
+  },
+  "tabs": {
+    "label": "Sections",
+    "shopping": "Shopping",
+    "plan": "Week"
+  },
+  "plan": {
+    "title": "Meal plan",
+    "subtitle": "Lunch · ingredients go on the list automatically",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "calendarWeek": "Week {{ week }}",
+    "planMeal": "Plan a meal",
+    "editMeal": "Edit {{ title }}",
+    "toShoppingList": "To buy",
+    "fromPantry": "From the pantry",
+    "showEarlierDays": "Show earlier days",
+    "showLaterDays": "Show more days",
+    "savedToast": "{{ title }} planned – ingredients are on the list",
+    "editor": {
+      "titleLabel": "Meal",
+      "titlePlaceholder": "e.g. lentil curry",
+      "ingredientsLabel": "Ingredients",
+      "ingredientsPlaceholder": "e.g. lentils, coconut milk, onions, salt",
+      "save": "Save",
+      "cancel": "Cancel",
+      "delete": "Delete"
+    }
   }
 }

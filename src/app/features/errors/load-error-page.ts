@@ -1,10 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { AuthService } from '../../core/auth/auth-service';
+import { SignOut } from '../../core/auth/sign-out';
 import { AppLogo } from '../../shared/app-logo';
-import { HouseholdMembersStore } from '../household/household-members-store';
-import { HouseholdStore } from '../household/household-store';
 
 /** Shown instead of a blank page when the app can't load its data (offline, server error). */
 @Component({
@@ -25,9 +23,7 @@ import { HouseholdStore } from '../household/household-store';
   `,
 })
 export class LoadErrorPage {
-  private readonly auth = inject(AuthService);
-  private readonly householdStore = inject(HouseholdStore);
-  private readonly membersStore = inject(HouseholdMembersStore);
+  private readonly signOutService = inject(SignOut);
   private readonly router = inject(Router);
 
   protected retry(): void {
@@ -35,9 +31,6 @@ export class LoadErrorPage {
   }
 
   protected async signOut(): Promise<void> {
-    await this.auth.signOut();
-    this.membersStore.disconnect();
-    this.householdStore.clear();
-    await this.router.navigateByUrl('/login');
+    await this.signOutService.run();
   }
 }

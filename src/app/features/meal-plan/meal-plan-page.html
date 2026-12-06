@@ -1,0 +1,67 @@
+<div class="mx-auto flex min-h-dvh max-w-xl flex-col pb-[var(--tab-bar-height)]">
+  <header
+    class="sticky top-0 z-20 flex items-start gap-2 bg-canvas/85 pt-[calc(env(safe-area-inset-top)+0.75rem)] pr-2 pb-3 pl-5 backdrop-blur-lg"
+  >
+    <div class="min-w-0 flex-1">
+      <h1 class="truncate text-[28px] font-bold tracking-tight">{{ 'plan.title' | transloco }}</h1>
+      <p class="text-sm text-ink-muted">{{ 'plan.subtitle' | transloco }}</p>
+    </div>
+    <app-household-menu />
+  </header>
+
+  <main class="flex-1 px-3 pt-2 pb-8">
+    @if (store.isLoaded()) {
+      @if (!store.showsEarlierDays()) {
+        <button
+          type="button"
+          class="text-button mb-2 block w-full text-center text-sm"
+          (click)="store.showEarlierDays()"
+        >
+          {{ 'plan.showEarlierDays' | transloco }}
+        </button>
+      }
+
+      <ul class="space-y-2">
+        @for (day of store.days(); track day.date; let first = $first) {
+          @if (first || isMonday(day.date)) {
+            <li
+              class="px-2 pt-3 text-xs font-semibold tracking-wider text-ink-muted uppercase"
+              aria-hidden="true"
+            >
+              {{ 'plan.calendarWeek' | transloco: { week: isoWeekNumber(day.date) } }}
+            </li>
+          }
+          <li>
+            <app-day-card
+              [date]="day.date"
+              [meal]="day.meal"
+              [today]="store.today"
+              [language]="language"
+              [isEditing]="editingDate() === day.date"
+              (editRequested)="editingDate.set(day.date)"
+              (editCancelled)="editingDate.set(null)"
+              (saved)="save($event)"
+              (deleted)="day.meal && delete(day.meal)"
+            />
+          </li>
+        }
+      </ul>
+
+      <button
+        type="button"
+        class="text-button mt-4 block w-full text-center"
+        (click)="store.showLaterDays()"
+      >
+        {{ 'plan.showLaterDays' | transloco }}
+      </button>
+    }
+  </main>
+
+  @if (toastMessage(); as message) {
+    <app-undo-toast
+      class="fixed inset-x-3 bottom-[calc(var(--tab-bar-height)+0.75rem)] z-20 mx-auto block max-w-xl"
+      animate.enter="toast-enter"
+      [message]="message"
+    />
+  }
+</div>

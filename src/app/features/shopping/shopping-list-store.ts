@@ -67,6 +67,8 @@ export class ShoppingListStore {
   /** Shows the given list: loads its items and starts listening for changes by others. */
   async openList(listId: string): Promise<void> {
     if (listId === this.openListId) {
+      // Coming back to the list (e.g. from the meal plan): pick up what changed meanwhile.
+      await this.reload();
       return;
     }
     this.closeList();

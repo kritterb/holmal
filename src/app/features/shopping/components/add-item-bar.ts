@@ -64,7 +64,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
       </div>
     </form>
   `,
-  host: { class: 'block bg-canvas pb-[max(0.5rem,env(safe-area-inset-bottom))]' },
+  host: { class: 'block bg-canvas pb-2' },
 })
 export class AddItemBar {
   readonly text = model('');

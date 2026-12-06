@@ -16,13 +16,27 @@ export const routes: Routes = [
     canActivate: [requireLogin],
     children: [
       {
+        // The main pages share the bottom tab bar.
         path: '',
-        title: 'holmal',
         canActivate: [requireHousehold],
         loadComponent: () =>
-          import('./features/shopping/shopping-list-page').then(
-            (module) => module.ShoppingListPage,
-          ),
+          import('./core/layout/main-layout').then((module) => module.MainLayout),
+        children: [
+          {
+            path: '',
+            title: 'holmal',
+            loadComponent: () =>
+              import('./features/shopping/shopping-list-page').then(
+                (module) => module.ShoppingListPage,
+              ),
+          },
+          {
+            path: 'plan',
+            title: 'holmal · Wochenplan',
+            loadComponent: () =>
+              import('./features/meal-plan/meal-plan-page').then((module) => module.MealPlanPage),
+          },
+        ],
       },
       {
         path: 'siri',

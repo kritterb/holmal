@@ -139,5 +139,33 @@
     "neverUsed": "Noch nicht benutzt",
     "revoke": "Widerrufen",
     "error": "Das hat nicht geklappt. Bitte versuch es noch einmal."
+  },
+  "tabs": {
+    "label": "Bereiche",
+    "shopping": "Einkauf",
+    "plan": "Woche"
+  },
+  "plan": {
+    "title": "Wochenplan",
+    "subtitle": "Mittagessen · Zutaten kommen automatisch auf die Liste",
+    "today": "Heute",
+    "tomorrow": "Morgen",
+    "calendarWeek": "KW {{ week }}",
+    "planMeal": "Gericht eintragen",
+    "editMeal": "{{ title }} bearbeiten",
+    "toShoppingList": "Auf die Liste",
+    "fromPantry": "Aus dem Vorrat",
+    "showEarlierDays": "Frühere Tage anzeigen",
+    "showLaterDays": "Weitere Tage anzeigen",
+    "savedToast": "{{ title }} eingeplant – Zutaten stehen auf der Liste",
+    "editor": {
+      "titleLabel": "Gericht",
+      "titlePlaceholder": "z. B. Linsencurry",
+      "ingredientsLabel": "Zutaten",
+      "ingredientsPlaceholder": "z. B. Linsen, Kokosmilch, Zwiebeln, Salz",
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "delete": "Löschen"
+    }
   }
 }
