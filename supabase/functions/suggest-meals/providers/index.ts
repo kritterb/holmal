@@ -1,0 +1,24 @@
+import { FakeProvider } from './fake.ts';
+import { MistralProvider } from './mistral.ts';
+import { MealSuggestionProvider } from './provider.ts';
+
+/**
+ * Picks the provider from the Edge Function secrets, so switching needs no code change:
+ *   AI_PROVIDER  mistral (default) | fake
+ *   AI_MODEL     e.g. mistral-small-latest
+ *   AI_API_KEY   the provider's API key
+ */
+export function createProvider(): MealSuggestionProvider {
+  const provider = Deno.env.get('AI_PROVIDER') ?? 'mistral';
+  const model = Deno.env.get('AI_MODEL');
+  const apiKey = Deno.env.get('AI_API_KEY') ?? '';
+
+  switch (provider) {
+    case 'mistral':
+      return new MistralProvider(apiKey, model ?? 'mistral-small-latest');
+    case 'fake':
+      return new FakeProvider();
+    default:
+      throw new Error(`Unknown AI_PROVIDER "${provider}"`);
+  }
+}
