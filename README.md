@@ -38,6 +38,16 @@ Artikel lassen sich per Siri-Kurzbefehl hinzufügen, auch über den HomePod. Die
 - `items` ist freier Text: „Milch, Eier und Brot“ wird in drei Artikel zerlegt. Die Antwort enthält `message`, einen Satz, den Siri vorliest.
 - Dieselbe Funktion kann später auch Alexa, ein MCP-Server oder KI nutzen.
 
+## KI-Vorschläge für den Wochenplan
+
+Die Edge Function `supabase/functions/suggest-meals` schlägt Mittagessen vor und trägt sie über `save_meal()` in den Plan ein (dadurch landen die Zutaten auch auf der Einkaufsliste).
+
+- Anbieter über Supabase-Secrets wählbar, ohne Code-Änderung: `AI_PROVIDER` (`mistral` oder `fake` zum kostenlosen Testen), `AI_MODEL` (z. B. `mistral-small-latest`), `AI_API_KEY`
+- Neuer Anbieter: eine Datei in `providers/` anlegen und in `providers/index.ts` eintragen
+- Tageslimit: 60 Anfragen pro Haushalt (`register_ai_request()`)
+- Tests: `cd supabase/functions/suggest-meals && deno test`
+- Deployen: `supabase functions deploy suggest-meals --use-api` (kein Docker nötig)
+
 ## Deployment (Vercel)
 
 Vercel baut die App automatisch aus GitHub (Einstellungen in `vercel.json`):
