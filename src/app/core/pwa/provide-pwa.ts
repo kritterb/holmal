@@ -1,11 +1,10 @@
-import { DOCUMENT, inject, isDevMode, provideAppInitializer } from '@angular/core';
-import { provideServiceWorker, SwUpdate } from '@angular/service-worker';
-import { filter } from 'rxjs';
+import { inject, isDevMode, provideAppInitializer } from '@angular/core';
+import { provideServiceWorker } from '@angular/service-worker';
+import { AppUpdates } from './app-updates';
 
 /**
- * Makes the app installable and usable offline (service worker, production builds only).
- * New versions are applied silently the next time the app goes to the background,
- * so nobody gets interrupted while typing.
+ * Makes the app installable and usable offline (service worker, production builds only)
+ * and keeps it up to date, see AppUpdates.
  */
 export function providePwa() {
   return [
@@ -13,22 +12,6 @@ export function providePwa() {
       enabled: !isDevMode(),
       registrationStrategy: 'registerWhenStable:30000',
     }),
-    provideAppInitializer(() => reloadInBackgroundWhenUpdateIsReady()),
+    provideAppInitializer(() => inject(AppUpdates).start()),
   ];
-}
-
-function reloadInBackgroundWhenUpdateIsReady(): void {
-  const updates = inject(SwUpdate);
-  const document = inject(DOCUMENT);
-  if (!updates.isEnabled) {
-    return;
-  }
-
-  updates.versionUpdates.pipe(filter((event) => event.type === 'VERSION_READY')).subscribe(() => {
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') {
-        document.location.reload();
-      }
-    });
-  });
 }
