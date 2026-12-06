@@ -330,6 +330,10 @@ export type Database = {
         }[];
       };
       mark_list_seen: { Args: { target_list_id: string }; Returns: string };
+      register_ai_request: {
+        Args: { target_household_id: string };
+        Returns: boolean;
+      };
       save_meal: {
         Args: {
           description?: string;

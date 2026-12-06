@@ -18,32 +18,61 @@ import { MealEditor } from './meal-editor';
           }
           {{ asDate() | date: 'EEEE, d. MMMM' : undefined : language() }}
         </h3>
-        @if (!isEditing() && meal(); as plannedMeal) {
-          <button
-            type="button"
-            class="-mt-1 -mr-2 grid size-10 shrink-0 place-items-center text-ink-muted"
-            [attr.aria-label]="'plan.editMeal' | transloco: { title: plannedMeal.title }"
-            (click)="editRequested.emit()"
-          >
-            <svg
-              class="size-5"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              aria-hidden="true"
+        @if (!isEditing() && !isSuggesting() && meal(); as plannedMeal) {
+          <div class="-mt-1 -mr-2 flex shrink-0">
+            <button
+              type="button"
+              class="grid size-10 place-items-center text-ink-muted"
+              [attr.aria-label]="
+                'plan.ai.newSuggestionFor' | transloco: { title: plannedMeal.title }
+              "
+              (click)="suggestionRequested.emit()"
             >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M16.86 3.49a2.1 2.1 0 0 1 2.97 2.97L8.25 18.04l-4 1 1-4L16.86 3.49Z"
-              />
-            </svg>
-          </button>
+              <svg
+                class="size-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M20 11a8 8 0 0 0-14.9-3.9L4 9m0-5v5h5M4 13a8 8 0 0 0 14.9 3.9L20 15m0 5v-5h-5"
+                />
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="grid size-10 place-items-center text-ink-muted"
+              [attr.aria-label]="'plan.editMeal' | transloco: { title: plannedMeal.title }"
+              (click)="editRequested.emit()"
+            >
+              <svg
+                class="size-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M16.86 3.49a2.1 2.1 0 0 1 2.97 2.97L8.25 18.04l-4 1 1-4L16.86 3.49Z"
+                />
+              </svg>
+            </button>
+          </div>
         }
       </header>
 
-      @if (isEditing()) {
+      @if (isSuggesting()) {
+        <p class="mt-2 animate-pulse py-1.5 text-ink-muted">
+          ✨ {{ 'plan.ai.thinking' | transloco }}
+        </p>
+      } @else if (isEditing()) {
         <app-meal-editor
           class="mt-3 block"
           [date]="date()"
@@ -53,7 +82,17 @@ import { MealEditor } from './meal-editor';
           (cancelled)="editCancelled.emit()"
         />
       } @else if (meal(); as meal) {
-        <p class="mt-1 text-[17px] leading-snug font-medium">{{ meal.title }}</p>
+        <p class="mt-1 text-[17px] leading-snug font-medium">
+          {{ meal.title }}
+          @if (meal.source === 'ai') {
+            <span
+              class="ml-1 text-sm"
+              [attr.aria-label]="'plan.ai.suggestedByAi' | transloco"
+              role="img"
+              >✨</span
+            >
+          }
+        </p>
         @if (meal.description) {
           <p class="mt-0.5 text-sm text-ink-muted">{{ meal.description }}</p>
         }
@@ -70,13 +109,22 @@ import { MealEditor } from './meal-editor';
           </p>
         }
       } @else {
-        <button
-          type="button"
-          class="mt-1 flex w-full items-center gap-2 py-1.5 text-left text-ink-muted"
-          (click)="editRequested.emit()"
-        >
-          <span class="text-accent">＋</span> {{ 'plan.planMeal' | transloco }}
-        </button>
+        <div class="mt-1 flex items-center gap-2">
+          <button
+            type="button"
+            class="flex flex-1 items-center gap-2 py-1.5 text-left text-ink-muted"
+            (click)="editRequested.emit()"
+          >
+            <span class="text-accent">＋</span> {{ 'plan.planMeal' | transloco }}
+          </button>
+          <button
+            type="button"
+            class="shrink-0 rounded-full border border-line px-3 py-1.5 text-sm"
+            (click)="suggestionRequested.emit()"
+          >
+            ✨ {{ 'plan.ai.suggest' | transloco }}
+          </button>
+        </div>
       }
     </article>
   `,
@@ -86,9 +134,12 @@ export class DayCard {
   readonly meal = input<Meal | null>(null);
   readonly today = input.required<string>();
   readonly isEditing = input(false);
+  /** The AI is coming up with a meal for this day. */
+  readonly isSuggesting = input(false);
   readonly language = input('de');
 
   readonly editRequested = output();
+  readonly suggestionRequested = output();
   readonly editCancelled = output();
   readonly saved = output<MealDraft>();
   readonly deleted = output();

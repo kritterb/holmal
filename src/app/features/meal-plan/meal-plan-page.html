@@ -6,8 +6,22 @@
       <h1 class="truncate text-[28px] font-bold tracking-tight">{{ 'plan.title' | transloco }}</h1>
       <p class="text-sm text-ink-muted">{{ 'plan.subtitle' | transloco }}</p>
     </div>
+    <button
+      type="button"
+      class="mt-1 shrink-0 rounded-full bg-accent px-3.5 py-2 text-sm font-semibold text-accent-ink"
+      (click)="planDialog.open()"
+    >
+      ✨ {{ 'plan.ai.openDialog' | transloco }}
+    </button>
     <app-household-menu />
   </header>
+
+  <app-plan-with-ai-dialog
+    #planDialog
+    [today]="store.today"
+    [initialPreferences]="store.preferences()"
+    (planRequested)="planWithAi($event)"
+  />
 
   <main class="flex-1 px-3 pt-2 pb-8">
     @if (store.isLoaded()) {
@@ -38,6 +52,8 @@
               [today]="store.today"
               [language]="language"
               [isEditing]="editingDate() === day.date"
+              [isSuggesting]="store.suggestingDates().has(day.date)"
+              (suggestionRequested)="suggestFor(day.date)"
               (editRequested)="editingDate.set(day.date)"
               (editCancelled)="editingDate.set(null)"
               (saved)="save($event)"

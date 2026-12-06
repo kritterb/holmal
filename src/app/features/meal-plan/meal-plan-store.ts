@@ -3,7 +3,9 @@ import { Subject } from 'rxjs';
 import { StopWatching } from '../../core/data/stop-watching';
 import { addDays, dateRange, toIsoDate } from '../../shared/dates';
 import { MealRepository, RemoteMealChange } from './data/meal-repository';
+import { MealSuggestionRepository, SuggestOutcome } from './data/meal-suggestion-repository';
 import { Meal, MealDraft } from './meal';
+import { DEFAULT_MEAL_PREFERENCES, MealPreferences } from './meal-preferences';
 
 export interface PlanDay {
   date: string;
@@ -12,24 +14,35 @@ export interface PlanDay {
 
 const INITIAL_DAY_COUNT = 14;
 const DAYS_PER_STEP = 7;
+const PREFERENCES_KEY = 'holmal.mealPreferences';
 
 /**
  * The meal plan as a running list of days, starting today.
  * Earlier and later days can be added to the view step by step.
+ * Meals are planned by hand or suggested by the AI.
  */
 @Service()
 export class MealPlanStore {
   private readonly repository = inject(MealRepository);
+  private readonly suggestionRepository = inject(MealSuggestionRepository);
 
   private readonly mealsByDate = signal<ReadonlyMap<string, Meal>>(new Map());
   private readonly firstDay = signal(toIsoDate(new Date()));
   private readonly dayCount = signal(INITIAL_DAY_COUNT);
   private readonly syncFailedEvents = new Subject<void>();
+  private readonly suggestionProblemEvents = new Subject<Exclude<SuggestOutcome, 'planned'>>();
+  private readonly datesBeingSuggested = signal<ReadonlySet<string>>(new Set());
 
   private householdId: string | null = null;
   private stopWatchingChanges?: StopWatching;
 
   readonly today = toIsoDate(new Date());
+
+  /** Saved on this device, so the family doesn't have to pick them every time. */
+  readonly preferences = signal<MealPreferences>(loadPreferences());
+
+  /** Days the AI is working on right now. */
+  readonly suggestingDates = this.datesBeingSuggested.asReadonly();
   readonly isLoaded = signal(false);
   readonly showsEarlierDays = computed(() => this.firstDay() < this.today);
 
@@ -42,6 +55,9 @@ export class MealPlanStore {
 
   /** Emits when loading or saving failed, e.g. because the phone is offline. */
   readonly syncFailed = this.syncFailedEvents.asObservable();
+
+  /** Emits when the AI could not make suggestions (limit reached, not reachable, ...). */
+  readonly suggestionProblems = this.suggestionProblemEvents.asObservable();
 
   async connect(householdId: string): Promise<void> {
     if (householdId === this.householdId) {
@@ -86,6 +102,49 @@ export class MealPlanStore {
     this.setMeal({ ...draft, id: previous?.id ?? `pending-${draft.date}` });
 
     await this.runAndReload(() => this.repository.saveMeal(householdId, draft));
+  }
+
+  updatePreferences(preferences: MealPreferences): void {
+    this.preferences.set(preferences);
+    localStorage.setItem(PREFERENCES_KEY, JSON.stringify(preferences));
+  }
+
+  /** The days from `start` (`count` days long) that have no meal yet. */
+  freeDates(start: string, count: number): string[] {
+    return dateRange(start, count).filter((date) => !this.mealsByDate().has(date));
+  }
+
+  /**
+   * Lets the AI plan the given days, replacing what is there. For a single day,
+   * the current meal is passed as "rejected", so a new suggestion is really new.
+   */
+  async suggest(dates: string[], language: string): Promise<void> {
+    const householdId = this.householdId;
+    if (!householdId || dates.length === 0) {
+      return;
+    }
+    const avoidTitles = dates.flatMap((date) => this.mealsByDate().get(date)?.title ?? []);
+
+    this.datesBeingSuggested.update((being) => new Set([...being, ...dates]));
+    try {
+      const outcome = await this.suggestionRepository.suggest({
+        householdId,
+        dates,
+        preferences: this.preferences(),
+        avoidTitles,
+        language,
+      });
+      if (outcome !== 'planned') {
+        this.suggestionProblemEvents.next(outcome);
+      }
+      await this.reload();
+    } catch {
+      this.suggestionProblemEvents.next('failed');
+    } finally {
+      this.datesBeingSuggested.update(
+        (being) => new Set([...being].filter((date) => !dates.includes(date))),
+      );
+    }
   }
 
   async delete(meal: Meal): Promise<void> {
@@ -135,5 +194,16 @@ export class MealPlanStore {
     this.mealsByDate.update(
       (meals) => new Map([...meals].filter(([, meal]) => meal.id !== mealId)),
     );
+  }
+}
+
+function loadPreferences(): MealPreferences {
+  try {
+    const stored = JSON.parse(
+      localStorage.getItem(PREFERENCES_KEY) ?? '{}',
+    ) as Partial<MealPreferences>;
+    return { ...DEFAULT_MEAL_PREFERENCES, ...stored };
+  } catch {
+    return DEFAULT_MEAL_PREFERENCES;
   }
 }

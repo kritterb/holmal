@@ -169,6 +169,37 @@
       "save": "Speichern",
       "cancel": "Abbrechen",
       "delete": "Löschen"
+    },
+    "ai": {
+      "openDialog": "Planen",
+      "title": "Mit KI planen",
+      "from": "Ab",
+      "start": {
+        "today": "Heute",
+        "tomorrow": "Morgen",
+        "nextMonday": "Nächsten Montag"
+      },
+      "days": "Wie viele Tage?",
+      "dayCount": "{{ count }} Tage",
+      "onlyFreeDays": "Nur Tage ohne Gericht",
+      "preferences": "Was soll es geben?",
+      "vegetarian": "Vegetarisch",
+      "vegan": "Vegan",
+      "quick": "Schnell (≤ 30 Min.)",
+      "kidFriendly": "Kinderfreundlich",
+      "wishes": "Wünsche",
+      "wishesPlaceholder": "Wünsche, z. B. viel Gemüse, keine Pilze",
+      "submit": "Vorschläge holen",
+      "suggest": "Vorschlag",
+      "newSuggestionFor": "Neuer Vorschlag statt {{ title }}",
+      "thinking": "Suche ein passendes Gericht …",
+      "suggestedByAi": "Vorschlag der KI",
+      "nothingToPlan": "Diese Tage sind schon alle geplant.",
+      "problems": {
+        "dailyLimit": "Für heute sind genug Vorschläge geholt. Morgen geht es weiter.",
+        "unavailable": "Die KI ist gerade nicht erreichbar. Bitte später noch einmal versuchen.",
+        "failed": "Das hat nicht geklappt. Bitte versuch es noch einmal."
+      }
     }
   }
 }

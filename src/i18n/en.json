@@ -169,6 +169,37 @@
       "save": "Save",
       "cancel": "Cancel",
       "delete": "Delete"
+    },
+    "ai": {
+      "openDialog": "Plan",
+      "title": "Plan with AI",
+      "from": "From",
+      "start": {
+        "today": "Today",
+        "tomorrow": "Tomorrow",
+        "nextMonday": "Next Monday"
+      },
+      "days": "How many days?",
+      "dayCount": "{{ count }} days",
+      "onlyFreeDays": "Only days without a meal",
+      "preferences": "What would you like?",
+      "vegetarian": "Vegetarian",
+      "vegan": "Vegan",
+      "quick": "Quick (≤ 30 min)",
+      "kidFriendly": "Kid-friendly",
+      "wishes": "Wishes",
+      "wishesPlaceholder": "Wishes, e.g. lots of veggies, no mushrooms",
+      "submit": "Get suggestions",
+      "suggest": "Suggest",
+      "newSuggestionFor": "New suggestion instead of {{ title }}",
+      "thinking": "Finding a good meal …",
+      "suggestedByAi": "Suggested by AI",
+      "nothingToPlan": "These days are all planned already.",
+      "problems": {
+        "dailyLimit": "That is enough suggestions for today. More tomorrow.",
+        "unavailable": "The AI is not reachable right now. Please try again later.",
+        "failed": "Something went wrong. Please try again."
+      }
     }
   }
 }

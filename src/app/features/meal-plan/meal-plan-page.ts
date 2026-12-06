@@ -1,23 +1,32 @@
 import { Component, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { isMonday, isoWeekNumber } from '../../shared/dates';
+import { dateRange, isMonday, isoWeekNumber } from '../../shared/dates';
 import { HouseholdMenu } from '../household/components/household-menu';
 import { HouseholdStore } from '../household/household-store';
 import { UndoToast } from '../shopping/components/undo-toast';
 import { DayCard } from './components/day-card';
+import { PlanWithAiDialog, PlanWithAiRequest } from './components/plan-with-ai-dialog';
+import { SuggestOutcome } from './data/meal-suggestion-repository';
 import { Meal, MealDraft } from './meal';
 import { MealPlanStore } from './meal-plan-store';
 
 const TOAST_DURATION_MS = 4000;
 
+const PROBLEM_MESSAGE_KEYS: Record<Exclude<SuggestOutcome, 'planned'>, string> = {
+  'daily-limit-reached': 'plan.ai.problems.dailyLimit',
+  'ai-unavailable': 'plan.ai.problems.unavailable',
+  failed: 'plan.ai.problems.failed',
+};
+
 /**
  * The meal plan: a running list of days from today, one lunch each.
+ * Meals are entered by hand or suggested by the AI ("Mit KI planen", or per day).
  * Planning a meal puts its ingredients on the shopping list automatically.
  */
 @Component({
   selector: 'app-meal-plan-page',
-  imports: [DayCard, HouseholdMenu, TranslocoPipe, UndoToast],
+  imports: [DayCard, HouseholdMenu, PlanWithAiDialog, TranslocoPipe, UndoToast],
   templateUrl: './meal-plan-page.html',
 })
 export class MealPlanPage {
@@ -44,6 +53,30 @@ export class MealPlanPage {
     this.store.syncFailed
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.showToast(this.transloco.translate('toast.syncFailed')));
+
+    this.store.suggestionProblems
+      .pipe(takeUntilDestroyed())
+      .subscribe((problem) =>
+        this.showToast(this.transloco.translate(PROBLEM_MESSAGE_KEYS[problem])),
+      );
+  }
+
+  protected async planWithAi(request: PlanWithAiRequest): Promise<void> {
+    this.store.updatePreferences(request.preferences);
+    const dates = request.onlyFreeDays
+      ? this.store.freeDates(request.start, request.dayCount)
+      : dateRange(request.start, request.dayCount);
+
+    if (dates.length === 0) {
+      this.showToast(this.transloco.translate('plan.ai.nothingToPlan'));
+      return;
+    }
+    await this.store.suggest(dates, this.language);
+  }
+
+  protected async suggestFor(date: string): Promise<void> {
+    this.editingDate.set(null);
+    await this.store.suggest([date], this.language);
   }
 
   protected async save(draft: MealDraft): Promise<void> {
