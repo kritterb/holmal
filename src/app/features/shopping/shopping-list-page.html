@@ -57,7 +57,7 @@
     }
   </main>
 
-  <div class="sticky bottom-0 z-10">
+  <div class="sticky bottom-[var(--tab-bar-height)] z-10 mb-[var(--tab-bar-height)]">
     @if (toast(); as currentToast) {
       <app-undo-toast
         class="mx-3 mb-2 block"

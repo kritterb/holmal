@@ -1,10 +1,9 @@
 import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AuthService } from '../../../core/auth/auth-service';
+import { SignOut } from '../../../core/auth/sign-out';
 import { ChangePasswordForm } from '../../auth/components/change-password-form';
-import { HouseholdMembersStore } from '../household-members-store';
-import { ShoppingListStore } from '../../shopping/shopping-list-store';
 import { HouseholdStore } from '../household-store';
 import { MemberList } from './member-list';
 
@@ -149,10 +148,8 @@ const COPIED_HINT_DURATION_MS = 2000;
 export class HouseholdMenu {
   protected readonly auth = inject(AuthService);
   protected readonly householdStore = inject(HouseholdStore);
-  private readonly shoppingListStore = inject(ShoppingListStore);
-  private readonly membersStore = inject(HouseholdMembersStore);
+  private readonly signOutService = inject(SignOut);
   private readonly transloco = inject(TranslocoService);
-  private readonly router = inject(Router);
 
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
@@ -201,10 +198,6 @@ export class HouseholdMenu {
   }
 
   protected async signOut(): Promise<void> {
-    await this.auth.signOut();
-    this.shoppingListStore.closeList();
-    this.membersStore.disconnect();
-    this.householdStore.clear();
-    await this.router.navigateByUrl('/login');
+    await this.signOutService.run();
   }
 }

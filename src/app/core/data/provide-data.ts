@@ -6,6 +6,9 @@ import { SupabaseAuthService } from '../auth/supabase-auth-service';
 import { createSupabaseClient, SUPABASE_CLIENT } from '../supabase/supabase-client';
 import { HouseholdRepository } from '../../features/household/data/household-repository';
 import { MockHouseholdRepository } from '../../features/household/data/mock-household-repository';
+import { MealRepository } from '../../features/meal-plan/data/meal-repository';
+import { MockMealRepository } from '../../features/meal-plan/data/mock-meal-repository';
+import { SupabaseMealRepository } from '../../features/meal-plan/data/supabase-meal-repository';
 import { SupabaseHouseholdRepository } from '../../features/household/data/supabase-household-repository';
 import { LocalShoppingRepository } from '../../features/shopping/data/local-shopping-repository';
 import { ShoppingRepository } from '../../features/shopping/data/shopping-repository';
@@ -27,6 +30,7 @@ export function provideData(): Provider[] {
       { provide: HouseholdRepository, useClass: MockHouseholdRepository },
       { provide: ShoppingRepository, useClass: LocalShoppingRepository },
       { provide: ApiTokenRepository, useClass: MockApiTokenRepository },
+      { provide: MealRepository, useClass: MockMealRepository },
     ];
   }
 
@@ -36,5 +40,6 @@ export function provideData(): Provider[] {
     { provide: HouseholdRepository, useClass: SupabaseHouseholdRepository },
     { provide: ShoppingRepository, useClass: SupabaseShoppingRepository },
     { provide: ApiTokenRepository, useClass: SupabaseApiTokenRepository },
+    { provide: MealRepository, useClass: SupabaseMealRepository },
   ];
 }

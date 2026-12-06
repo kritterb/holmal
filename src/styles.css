@@ -15,6 +15,17 @@
   --color-danger-strong: #d8434a;
 }
 
+/* Height of the bottom tab bar; pages keep this space free. 0 while typing (bar hidden). */
+:root {
+  --tab-bar-height: calc(3.25rem + env(safe-area-inset-bottom));
+}
+:root.is-typing {
+  --tab-bar-height: 0px;
+}
+:root.is-typing .tab-bar {
+  display: none;
+}
+
 html {
   color-scheme: dark;
   background: var(--color-canvas);
