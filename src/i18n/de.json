@@ -35,16 +35,12 @@
   "auth": {
     "tagline": "Eure gemeinsame Einkaufsliste",
     "emailLabel": "E-Mail-Adresse",
-    "sendCode": "Code senden",
-    "codeSentTo": "Wir haben dir einen 6-stelligen Code an {{ email }} geschickt.",
-    "codeLabel": "Code aus der E-Mail",
-    "verify": "Anmelden",
-    "otherEmail": "Andere E-Mail-Adresse",
-    "resendCode": "Code erneut senden",
+    "passwordLabel": "Passwort",
+    "signIn": "Anmelden",
+    "noAccountHint": "Noch kein Zugang? Frag die Person, die holmal bei euch eingerichtet hat.",
     "errors": {
-      "unknownEmail": "Diese E-Mail-Adresse ist für holmal nicht freigeschaltet.",
+      "wrongCredentials": "E-Mail-Adresse oder Passwort stimmt nicht.",
       "rateLimited": "Zu viele Versuche. Bitte warte einen Moment.",
-      "wrongCode": "Der Code stimmt nicht oder ist abgelaufen.",
       "failed": "Das hat nicht geklappt. Bitte versuch es noch einmal."
     }
   },
@@ -76,5 +72,17 @@
     "title": "Daten konnten nicht geladen werden",
     "hint": "Prüfe deine Internetverbindung und versuch es noch einmal.",
     "retry": "Nochmal versuchen"
+  },
+  "password": {
+    "changeAction": "Passwort ändern",
+    "newPasswordLabel": "Neues Passwort (mindestens {{ minLength }} Zeichen)",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "changed": "Passwort geändert ✓",
+    "errors": {
+      "tooWeak": "Dieses Passwort ist zu kurz oder zu einfach.",
+      "sameAsBefore": "Das ist dein bisheriges Passwort.",
+      "failed": "Das hat nicht geklappt. Bitte versuch es noch einmal."
+    }
   }
 }

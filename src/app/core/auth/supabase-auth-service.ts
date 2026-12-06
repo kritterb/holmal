@@ -1,12 +1,11 @@
-import { DOCUMENT, inject, Injectable, signal } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { AuthError, User } from '@supabase/supabase-js';
 import { SUPABASE_CLIENT } from '../supabase/supabase-client';
-import { AuthService, AuthUser, SendCodeResult } from './auth-service';
+import { AuthService, AuthUser, ChangePasswordResult, SignInResult } from './auth-service';
 
 @Injectable()
 export class SupabaseAuthService extends AuthService {
   private readonly supabase = inject(SUPABASE_CLIENT);
-  private readonly document = inject(DOCUMENT);
   private readonly currentUser = signal<AuthUser | null>(null);
   private readonly sessionRestored: Promise<void>;
 
@@ -26,27 +25,23 @@ export class SupabaseAuthService extends AuthService {
     return this.sessionRestored;
   }
 
-  async sendLoginCode(email: string): Promise<SendCodeResult> {
-    const { error } = await this.supabase.auth.signInWithOtp({
+  async signIn(email: string, password: string): Promise<SignInResult> {
+    const { error } = await this.supabase.auth.signInWithPassword({
       email: email.trim(),
-      options: {
-        // Only people added to the project may log in; nobody can sign up on their own.
-        shouldCreateUser: false,
-        // A login link (used until the email contains a code) leads back to where it was requested:
-        // production, a preview deployment or localhost.
-        emailRedirectTo: this.document.location.origin,
-      },
+      password,
     });
-    return error ? toSendCodeResult(error) : 'sent';
+    if (!error) {
+      return 'signed-in';
+    }
+    if (error.status === 429) {
+      return 'rate-limited';
+    }
+    return error.code === 'invalid_credentials' ? 'wrong-credentials' : 'failed';
   }
 
-  async verifyLoginCode(email: string, code: string): Promise<boolean> {
-    const { error } = await this.supabase.auth.verifyOtp({
-      email: email.trim(),
-      token: code.trim(),
-      type: 'email',
-    });
-    return !error;
+  async changePassword(newPassword: string): Promise<ChangePasswordResult> {
+    const { error } = await this.supabase.auth.updateUser({ password: newPassword });
+    return error ? toChangePasswordResult(error) : 'changed';
   }
 
   async signOut(): Promise<void> {
@@ -58,13 +53,13 @@ function toAuthUser(user: User | undefined): AuthUser | null {
   return user ? { id: user.id, email: user.email ?? '' } : null;
 }
 
-function toSendCodeResult(error: AuthError): SendCodeResult {
-  if (error.status === 429) {
-    return 'rate-limited';
+function toChangePasswordResult(error: AuthError): ChangePasswordResult {
+  switch (error.code) {
+    case 'weak_password':
+      return 'too-weak';
+    case 'same_password':
+      return 'same-as-before';
+    default:
+      return 'failed';
   }
-  // Supabase answers this way when the email is not registered and sign-ups are disabled.
-  if (error.code === 'otp_disabled' || error.code === 'signup_disabled') {
-    return 'unknown-email';
-  }
-  return 'failed';
 }

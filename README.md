@@ -23,11 +23,11 @@ Im Mock-Modus liegen die Daten nur im Browser. Zurücksetzen: localStorage-Eintr
 `npm start` und `npm run preview` nutzen das Supabase-Projekt, `npm run start:mock` läuft komplett ohne Backend.
 
 - Datenbankschema: `supabase/migrations/` (Haushalte → Listen → Artikel, mit Row Level Security)
-- Auth-Einstellungen: `supabase/config.jsonc` (Registrierung aus, Login per E-Mail-Code)
+- Auth-Einstellungen: `supabase/config.jsonc` (Login mit E-Mail und Passwort, keine Selbstregistrierung)
 - Neue Migration einspielen: `supabase db push --remote`
 - TypeScript-Typen neu erzeugen: `supabase gen types --lang typescript --linked > src/app/core/supabase/database.types.ts`
 
-**Neue Person freischalten:** Supabase-Dashboard → Authentication → Users → _Add user_ → _Create new user_ (E-Mail eintragen, „Auto Confirm User“ an). Danach kann sie sich in der App mit einem Code anmelden und mit dem Einladungscode eurem Haushalt beitreten.
+**Neue Person freischalten:** Supabase-Dashboard → Authentication → Users → _Add user_ → _Create new user_: E-Mail und ein Startpasswort (mindestens 8 Zeichen) eintragen, „Auto Confirm User“ an. Die Person meldet sich damit an, ändert das Passwort im Menü (Personen-Symbol oben rechts → „Passwort ändern“) und tritt mit dem Einladungscode eurem Haushalt bei.
 
 ## Deployment (Vercel)
 
