@@ -10,7 +10,8 @@
       "hint": "Need something? Just type it below."
     },
     "doneHeading": "Done ({{ count }})",
-    "newCount": "{{ count }} new"
+    "newCount": "{{ count }} new",
+    "clearDone": "Clear"
   },
   "addItem": {
     "placeholder": "What do you need?",
@@ -25,7 +26,8 @@
     "editInput": "Edit text",
     "delete": "Delete {{ name }}",
     "new": "new",
-    "neededFor": "for"
+    "neededFor": "for",
+    "select": "Select {{ name }}"
   },
   "toast": {
     "added": "{{ name }} added",
@@ -201,5 +203,15 @@
         "failed": "Something went wrong. Please try again."
       }
     }
+  },
+  "selection": {
+    "start": "Select",
+    "done": "Done",
+    "count": "{{ count }} selected",
+    "checkOff": "Check off",
+    "delete": "Delete",
+    "checkedOff": "{{ count }} checked off",
+    "deleted": "{{ count }} deleted",
+    "doneCleared": "{{ count }} done items deleted"
   }
 }

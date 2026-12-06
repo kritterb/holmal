@@ -27,10 +27,22 @@
         }
       </p>
     </div>
+    <button
+      type="button"
+      class="text-button mt-1 shrink-0"
+      (click)="isSelecting() ? stopSelecting() : startSelecting()"
+    >
+      {{ (isSelecting() ? 'selection.done' : 'selection.start') | transloco }}
+    </button>
     <app-household-menu />
   </header>
 
-  <main class="flex-1 px-3 pt-2 pb-8">
+  <main
+    class="flex-1 px-3 pt-2 pb-8"
+    appDragSelect
+    [selectedIds]="selectedIds()"
+    (dragSelected)="applyDragSelection($event)"
+  >
     @if (store.isLoaded()) {
       <ul class="space-y-1.5" [attr.aria-label]="'shoppingList.openItemsLabel' | transloco">
         @for (item of store.openItems(); track item.id) {
@@ -38,6 +50,9 @@
             <app-item-row
               [item]="item"
               [isNew]="store.newItemIds().has(item.id)"
+              [isSelecting]="isSelecting()"
+              [isSelected]="selectedIds().has(item.id)"
+              (selectionToggled)="toggleSelection(item.id)"
               (doneToggled)="store.toggleDone(item.id)"
               (renamed)="store.renameItem(item.id, $event)"
               (removed)="removeItem(item)"
@@ -55,6 +70,10 @@
       @if (store.doneItems().length > 0) {
         <app-done-section
           [items]="store.doneItems()"
+          [isSelecting]="isSelecting()"
+          [selectedIds]="selectedIds()"
+          (selectionToggled)="toggleSelection($event)"
+          (clearRequested)="clearDone()"
           (itemReopened)="store.toggleDone($event)"
           (itemRenamed)="store.renameItem($event.itemId, $event.newName)"
           (itemRemoved)="removeItem($event)"
@@ -73,10 +92,34 @@
         (undo)="undo()"
       />
     }
-    <app-add-item-bar
-      [(text)]="newItemText"
-      [suggestions]="suggestions()"
-      (itemSubmitted)="addItem($event)"
-    />
+    @if (isSelecting()) {
+      <div class="flex items-center gap-2 border-t border-line bg-canvas px-3 py-2">
+        <span class="flex-1 text-sm text-ink-muted">
+          {{ 'selection.count' | transloco: { count: selectedIds().size } }}
+        </span>
+        <button
+          type="button"
+          class="rounded-full border border-line px-4 py-2.5 text-[15px] font-medium disabled:opacity-40"
+          [disabled]="selectedIds().size === 0"
+          (click)="checkOffSelected()"
+        >
+          {{ 'selection.checkOff' | transloco }}
+        </button>
+        <button
+          type="button"
+          class="rounded-full bg-danger-strong px-4 py-2.5 text-[15px] font-semibold text-white disabled:opacity-40"
+          [disabled]="selectedIds().size === 0"
+          (click)="deleteSelected()"
+        >
+          {{ 'selection.delete' | transloco }}
+        </button>
+      </div>
+    } @else {
+      <app-add-item-bar
+        [(text)]="newItemText"
+        [suggestions]="suggestions()"
+        (itemSubmitted)="addItem($event)"
+      />
+    }
   </div>
 </div>

@@ -186,4 +186,37 @@ describe('ShoppingListStore', () => {
       expect(store.openItems()[0].neededFor).toEqual([meal]);
     });
   });
+
+  describe('bulk actions', () => {
+    it('checks off several items and undoes them together', async () => {
+      const store = await createStore();
+      const ids = ['Milch', 'Brot', 'Eier'].map((name) => store.addItem(name)!.item.id);
+
+      store.checkOffItems(ids.slice(0, 2));
+      expect(store.openItems().map((item) => item.name)).toEqual(['Eier']);
+
+      store.undoLastChange();
+      expect(store.openItems().map((item) => item.name)).toEqual(['Milch', 'Brot', 'Eier']);
+    });
+
+    it('deletes several items and undoes them together', async () => {
+      const store = await createStore();
+      const ids = ['Milch', 'Brot'].map((name) => store.addItem(name)!.item.id);
+
+      store.removeItems(ids);
+      expect(store.openItems()).toEqual([]);
+
+      store.undoLastChange();
+      expect(store.openItems().length).toBe(2);
+    });
+
+    it('clears all done items', async () => {
+      const store = await createStore([boughtItem('Butter'), boughtItem('Käse')]);
+      store.addItem('Milch');
+
+      expect(store.clearDone()).toBe(2);
+      expect(store.doneItems()).toEqual([]);
+      expect(store.openItems().map((item) => item.name)).toEqual(['Milch']);
+    });
+  });
 });
