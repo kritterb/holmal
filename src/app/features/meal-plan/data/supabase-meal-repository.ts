@@ -7,7 +7,9 @@ import { MealRepository, RemoteMealChange } from './meal-repository';
 
 type MealRow = Tables<'meals'>;
 
-const MEAL_COLUMNS = 'id, meal_date, title, description, ingredients, pantry_items, source';
+// Includes the shopping items linked to each meal, to show what is bought already.
+const MEAL_COLUMNS =
+  'id, meal_date, title, description, ingredients, pantry_items, source, shopping_item_meals (shopping_items (name, is_done))';
 
 @Injectable()
 export class SupabaseMealRepository extends MealRepository {
@@ -25,7 +27,16 @@ export class SupabaseMealRepository extends MealRepository {
     if (error) {
       throw error;
     }
-    return data.map(toMeal);
+    return data.map((row) =>
+      toMeal(
+        row,
+        Object.fromEntries(
+          row.shopping_item_meals.flatMap(({ shopping_items: item }) =>
+            item ? [[item.name.toLowerCase(), item.is_done ? 'bought' : 'open']] : [],
+          ),
+        ),
+      ),
+    );
   }
 
   async saveMeal(householdId: string, draft: MealDraft): Promise<void> {
@@ -84,11 +95,13 @@ export class SupabaseMealRepository extends MealRepository {
   }
 }
 
+/** Live updates don't include the list status; the store keeps the last known one. */
 function toMeal(
   row: Pick<
     MealRow,
     'id' | 'meal_date' | 'title' | 'description' | 'ingredients' | 'pantry_items' | 'source'
   >,
+  listStatus: Meal['listStatus'] = {},
 ): Meal {
   return {
     id: row.id,
@@ -98,5 +111,6 @@ function toMeal(
     ingredients: row.ingredients,
     pantryItems: row.pantry_items,
     source: row.source === 'ai' ? 'ai' : 'manual',
+    listStatus,
   };
 }

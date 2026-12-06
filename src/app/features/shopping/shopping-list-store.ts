@@ -39,7 +39,8 @@ export class ShoppingListStore {
   private readonly document = inject(DOCUMENT);
 
   private readonly items = signal<ShoppingItem[]>([]);
-  private readonly lastChange = signal<ItemChange | null>(null);
+  /** The changes the next undo reverts: one item, or several from a bulk action. */
+  private readonly lastChanges = signal<ItemChange[]>([]);
   private readonly syncFailedEvents = new Subject<void>();
   /** When the user saw the list before the current visit; null on the first visit ever. */
   private readonly previouslySeenAt = signal<number | null>(null);
@@ -113,7 +114,7 @@ export class ShoppingListStore {
     this.stopWatchingChanges = undefined;
     this.openListId = null;
     this.items.set([]);
-    this.lastChange.set(null);
+    this.lastChanges.set([]);
     this.previouslySeenAt.set(null);
     this.isLoaded.set(false);
     clearTimeout(this.mealHintReloadTimer);
@@ -137,12 +138,12 @@ export class ShoppingListStore {
 
     if (existingItem) {
       const itemBackOnList = this.withTimestamp({ ...existingItem, isDone: false });
-      this.commit({ before: existingItem, after: itemBackOnList });
+      this.commit([{ before: existingItem, after: itemBackOnList }]);
       return { outcome: 'put-back', item: itemBackOnList };
     }
 
     const newItem = newShoppingItem(name, { createdBy: this.auth.user()?.id ?? null });
-    this.commit({ before: null, after: newItem });
+    this.commit([{ before: null, after: newItem }]);
     return { outcome: 'added', item: newItem };
   }
 
@@ -160,17 +161,38 @@ export class ShoppingListStore {
   removeItem(itemId: string): void {
     const item = this.findById(itemId);
     if (item) {
-      this.commit({ before: item, after: null });
+      this.commit([{ before: item, after: null }]);
     }
   }
 
+  /** Checks off several items at once (one undo for all). */
+  checkOffItems(itemIds: Iterable<string>): void {
+    this.commit(
+      this.findAll(itemIds)
+        .filter((item) => !item.isDone)
+        .map((item) => ({ before: item, after: this.withTimestamp({ ...item, isDone: true }) })),
+    );
+  }
+
+  /** Deletes several items at once (one undo for all). */
+  removeItems(itemIds: Iterable<string>): void {
+    this.commit(this.findAll(itemIds).map((item) => ({ before: item, after: null })));
+  }
+
+  /** Deletes everything in "Erledigt". Returns how many items were removed. */
+  clearDone(): number {
+    const doneItems = this.doneItems();
+    this.removeItems(doneItems.map((item) => item.id));
+    return doneItems.length;
+  }
+
   undoLastChange(): void {
-    const change = this.lastChange();
-    if (!change) {
-      return;
-    }
-    this.commit({ before: change.after, after: change.before }, { recordForUndo: false });
-    this.lastChange.set(null);
+    const reverted = this.lastChanges().map((change) => ({
+      before: change.after,
+      after: change.before,
+    }));
+    this.commit(reverted, { recordForUndo: false });
+    this.lastChanges.set([]);
   }
 
   /** Item names matching the input: things you bought before first, then common groceries. */
@@ -246,33 +268,39 @@ export class ShoppingListStore {
   private changeItem(itemId: string, change: (item: ShoppingItem) => ShoppingItem): void {
     const item = this.findById(itemId);
     if (item) {
-      this.commit({ before: item, after: this.withTimestamp(change(item)) });
+      this.commit([{ before: item, after: this.withTimestamp(change(item)) }]);
     }
   }
 
-  /** Applies a change to the UI state, saves it and remembers it for undo. */
-  private commit(change: ItemChange, { recordForUndo = true } = {}): void {
-    const { before, after } = change;
+  /** Applies changes to the UI state, saves them and remembers them for undo. */
+  private commit(changes: ItemChange[], { recordForUndo = true } = {}): void {
     const listId = this.openListId;
-    if (!listId) {
+    if (!listId || changes.length === 0) {
       return;
     }
 
-    if (after) {
-      this.items.update((items) => upsert(items, after));
-      this.saveInBackground(this.repository.saveItem(listId, after));
-    } else if (before) {
-      this.items.update((items) => items.filter((item) => item.id !== before.id));
-      this.saveInBackground(this.repository.deleteItem(before.id));
+    for (const { before, after } of changes) {
+      if (after) {
+        this.items.update((items) => upsert(items, after));
+        this.saveInBackground(this.repository.saveItem(listId, after));
+      } else if (before) {
+        this.items.update((items) => items.filter((item) => item.id !== before.id));
+        this.saveInBackground(this.repository.deleteItem(before.id));
+      }
     }
 
     if (recordForUndo) {
-      this.lastChange.set(change);
+      this.lastChanges.set(changes);
     }
   }
 
   private saveInBackground(saving: Promise<void>): void {
     saving.catch(() => this.syncFailedEvents.next());
+  }
+
+  private findAll(itemIds: Iterable<string>): ShoppingItem[] {
+    const ids = new Set(itemIds);
+    return this.items().filter((item) => ids.has(item.id));
   }
 
   private findById(itemId: string): ShoppingItem | undefined {

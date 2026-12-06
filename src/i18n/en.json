@@ -10,7 +10,8 @@
       "hint": "Need something? Just type it below."
     },
     "doneHeading": "Done ({{ count }})",
-    "newCount": "{{ count }} new"
+    "newCount": "{{ count }} new",
+    "clearDone": "Clear"
   },
   "addItem": {
     "placeholder": "What do you need?",
@@ -25,7 +26,8 @@
     "editInput": "Edit text",
     "delete": "Delete {{ name }}",
     "new": "new",
-    "neededFor": "for"
+    "neededFor": "for",
+    "select": "Select {{ name }}"
   },
   "toast": {
     "added": "{{ name }} added",
@@ -199,7 +201,24 @@
         "dailyLimit": "That is enough suggestions for today. More tomorrow.",
         "unavailable": "The AI is not reachable right now. Please try again later.",
         "failed": "Something went wrong. Please try again."
-      }
+      },
+      "optionsForThisDay": "For this day only:",
+      "newSuggestion": "New suggestion",
+      "closeOptions": "Close"
+    },
+    "status": {
+      "bought": "bought",
+      "notOnList": "{{ name }} – not on the list"
     }
+  },
+  "selection": {
+    "start": "Select",
+    "done": "Done",
+    "count": "{{ count }} selected",
+    "checkOff": "Check off",
+    "delete": "Delete",
+    "checkedOff": "{{ count }} checked off",
+    "deleted": "{{ count }} deleted",
+    "doneCleared": "{{ count }} done items deleted"
   }
 }

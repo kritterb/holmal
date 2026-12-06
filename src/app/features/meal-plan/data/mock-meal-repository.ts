@@ -19,7 +19,23 @@ export class MockMealRepository extends MealRepository {
   private readonly shoppingRepository = inject(ShoppingRepository);
 
   async loadMeals(_householdId: string, from: string, to: string): Promise<Meal[]> {
-    return this.readMeals().filter((meal) => meal.date >= from && meal.date <= to);
+    // Like the real backend: tell for each ingredient whether it is open or bought on the list.
+    const items = await this.shoppingRepository.loadItems(MOCK_LIST_ID);
+    const statusByName = new Map(
+      items.map((item) => [item.name.toLowerCase(), item.isDone ? 'bought' : 'open'] as const),
+    );
+
+    return this.readMeals()
+      .filter((meal) => meal.date >= from && meal.date <= to)
+      .map((meal) => ({
+        ...meal,
+        listStatus: Object.fromEntries(
+          meal.ingredients.flatMap((ingredient) => {
+            const status = statusByName.get(ingredient.toLowerCase());
+            return status ? [[ingredient.toLowerCase(), status]] : [];
+          }),
+        ),
+      }));
   }
 
   async saveMeal(_householdId: string, draft: MealDraft): Promise<void> {
@@ -28,7 +44,7 @@ export class MockMealRepository extends MealRepository {
       await this.removeAddedItems(previous.id);
     }
 
-    const meal: Meal = { ...draft, id: previous?.id ?? crypto.randomUUID() };
+    const meal: Meal = { ...draft, id: previous?.id ?? crypto.randomUUID(), listStatus: {} };
     this.writeMeals([...this.readMeals().filter((other) => other.id !== meal.id), meal]);
     await this.addMissingIngredients(meal);
   }

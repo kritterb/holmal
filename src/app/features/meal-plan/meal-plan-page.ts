@@ -9,6 +9,7 @@ import { DayCard } from './components/day-card';
 import { PlanWithAiDialog, PlanWithAiRequest } from './components/plan-with-ai-dialog';
 import { SuggestOutcome } from './data/meal-suggestion-repository';
 import { Meal, MealDraft } from './meal';
+import { MealPreferences } from './meal-preferences';
 import { MealPlanStore } from './meal-plan-store';
 
 const TOAST_DURATION_MS = 4000;
@@ -36,6 +37,8 @@ export class MealPlanPage {
 
   protected readonly language = this.transloco.getActiveLang();
   protected readonly editingDate = signal<string | null>(null);
+  /** The day whose "new suggestion" options are open. */
+  protected readonly optionsOpenDate = signal<string | null>(null);
   protected readonly toastMessage = signal<string | null>(null);
   protected readonly isMonday = isMonday;
   protected readonly isoWeekNumber = isoWeekNumber;
@@ -74,9 +77,13 @@ export class MealPlanPage {
     await this.store.suggest(dates, this.language);
   }
 
-  protected async suggestFor(date: string): Promise<void> {
+  protected async suggestFor(date: string, preferences: MealPreferences): Promise<void> {
     this.editingDate.set(null);
-    await this.store.suggest([date], this.language);
+    await this.store.suggest([date], this.language, preferences);
+  }
+
+  protected toggleOptions(date: string): void {
+    this.optionsOpenDate.update((openDate) => (openDate === date ? null : date));
   }
 
   protected async save(draft: MealDraft): Promise<void> {

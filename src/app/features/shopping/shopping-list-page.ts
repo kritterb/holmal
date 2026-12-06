@@ -7,6 +7,7 @@ import { HouseholdMembersStore } from '../household/household-members-store';
 import { HouseholdStore } from '../household/household-store';
 import { AddItemBar } from './components/add-item-bar';
 import { DoneSection } from './components/done-section';
+import { DragSelect, DragSelectChange } from './components/drag-select';
 import { ItemRow } from './components/item-row';
 import { UndoToast } from './components/undo-toast';
 import { ShoppingItem } from './shopping-item';
@@ -31,7 +32,7 @@ const TOAST_KEY_BY_OUTCOME: Record<AddOutcome, string> = {
  */
 @Component({
   selector: 'app-shopping-list-page',
-  imports: [AddItemBar, DoneSection, HouseholdMenu, ItemRow, TranslocoPipe, UndoToast],
+  imports: [AddItemBar, DoneSection, DragSelect, HouseholdMenu, ItemRow, TranslocoPipe, UndoToast],
   templateUrl: './shopping-list-page.html',
 })
 export class ShoppingListPage {
@@ -44,6 +45,10 @@ export class ShoppingListPage {
   protected readonly newItemText = signal('');
   protected readonly suggestions = computed(() => this.store.suggestionsFor(this.newItemText()));
   protected readonly toast = signal<Toast | null>(null);
+
+  /** Selection mode: pick several items, then check them off or delete them together. */
+  protected readonly isSelecting = signal(false);
+  protected readonly selectedIds = signal<ReadonlySet<string>>(new Set());
 
   /** E.g. "Anna ist auch gerade hier", or null when nobody else has the app open. */
   protected readonly othersOnlineText = computed(() => {
@@ -93,9 +98,58 @@ export class ShoppingListPage {
     this.showToast(this.transloco.translate('toast.deleted', { name: item.name }), true);
   }
 
+  protected startSelecting(): void {
+    this.selectedIds.set(new Set());
+    this.isSelecting.set(true);
+  }
+
+  protected stopSelecting(): void {
+    this.isSelecting.set(false);
+    this.selectedIds.set(new Set());
+  }
+
+  protected toggleSelection(itemId: string): void {
+    this.setSelected(itemId, !this.selectedIds().has(itemId));
+  }
+
+  protected applyDragSelection({ itemId, selected }: DragSelectChange): void {
+    this.setSelected(itemId, selected);
+  }
+
+  protected checkOffSelected(): void {
+    const count = this.selectedIds().size;
+    this.store.checkOffItems(this.selectedIds());
+    this.stopSelecting();
+    this.showToast(this.transloco.translate('selection.checkedOff', { count }), true);
+  }
+
+  protected deleteSelected(): void {
+    const count = this.selectedIds().size;
+    this.store.removeItems(this.selectedIds());
+    this.stopSelecting();
+    this.showToast(this.transloco.translate('selection.deleted', { count }), true);
+  }
+
+  protected clearDone(): void {
+    const count = this.store.clearDone();
+    this.showToast(this.transloco.translate('selection.doneCleared', { count }), true);
+  }
+
   protected undo(): void {
     this.store.undoLastChange();
     this.hideToast();
+  }
+
+  private setSelected(itemId: string, selected: boolean): void {
+    this.selectedIds.update((ids) => {
+      const next = new Set(ids);
+      if (selected) {
+        next.add(itemId);
+      } else {
+        next.delete(itemId);
+      }
+      return next;
+    });
   }
 
   private showToast(message: string, canUndo: boolean): void {

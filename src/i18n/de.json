@@ -10,7 +10,8 @@
       "hint": "Was fehlt? Einfach unten eintippen."
     },
     "doneHeading": "Erledigt ({{ count }})",
-    "newCount": "{{ count }} neu"
+    "newCount": "{{ count }} neu",
+    "clearDone": "Leeren"
   },
   "addItem": {
     "placeholder": "Was fehlt?",
@@ -25,7 +26,8 @@
     "editInput": "Text bearbeiten",
     "delete": "{{ name }} löschen",
     "new": "neu",
-    "neededFor": "für"
+    "neededFor": "für",
+    "select": "{{ name }} auswählen"
   },
   "toast": {
     "added": "{{ name }} hinzugefügt",
@@ -199,7 +201,24 @@
         "dailyLimit": "Für heute sind genug Vorschläge geholt. Morgen geht es weiter.",
         "unavailable": "Die KI ist gerade nicht erreichbar. Bitte später noch einmal versuchen.",
         "failed": "Das hat nicht geklappt. Bitte versuch es noch einmal."
-      }
+      },
+      "optionsForThisDay": "Nur für diesen Tag:",
+      "newSuggestion": "Neuer Vorschlag",
+      "closeOptions": "Schließen"
+    },
+    "status": {
+      "bought": "gekauft",
+      "notOnList": "{{ name }} – nicht auf der Liste"
     }
+  },
+  "selection": {
+    "start": "Auswählen",
+    "done": "Fertig",
+    "count": "{{ count }} ausgewählt",
+    "checkOff": "Abhaken",
+    "delete": "Löschen",
+    "checkedOff": "{{ count }} abgehakt",
+    "deleted": "{{ count }} gelöscht",
+    "doneCleared": "{{ count }} erledigte gelöscht"
   }
 }

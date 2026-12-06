@@ -15,6 +15,8 @@ export interface PlanDay {
 const INITIAL_DAY_COUNT = 14;
 const DAYS_PER_STEP = 7;
 const PREFERENCES_KEY = 'holmal.mealPreferences';
+/** Live updates come without the shopping list status; reload it shortly after. */
+const STATUS_RELOAD_DELAY_MS = 500;
 
 /**
  * The meal plan as a running list of days, starting today.
@@ -35,6 +37,7 @@ export class MealPlanStore {
 
   private householdId: string | null = null;
   private stopWatchingChanges?: StopWatching;
+  private statusReloadTimer?: ReturnType<typeof setTimeout>;
 
   readonly today = toIsoDate(new Date());
 
@@ -76,6 +79,7 @@ export class MealPlanStore {
     this.stopWatchingChanges?.();
     this.stopWatchingChanges = undefined;
     this.householdId = null;
+    clearTimeout(this.statusReloadTimer);
     this.mealsByDate.set(new Map());
     this.isLoaded.set(false);
   }
@@ -99,7 +103,7 @@ export class MealPlanStore {
     }
     // Show it right away; the real id arrives with the reload.
     const previous = this.mealsByDate().get(draft.date);
-    this.setMeal({ ...draft, id: previous?.id ?? `pending-${draft.date}` });
+    this.setMeal({ ...draft, id: previous?.id ?? `pending-${draft.date}`, listStatus: {} });
 
     await this.runAndReload(() => this.repository.saveMeal(householdId, draft));
   }
@@ -117,8 +121,13 @@ export class MealPlanStore {
   /**
    * Lets the AI plan the given days, replacing what is there. For a single day,
    * the current meal is passed as "rejected", so a new suggestion is really new.
+   * `preferences` defaults to the household's usual ones; a day can override them.
    */
-  async suggest(dates: string[], language: string): Promise<void> {
+  async suggest(
+    dates: string[],
+    language: string,
+    preferences: MealPreferences = this.preferences(),
+  ): Promise<void> {
     const householdId = this.householdId;
     if (!householdId || dates.length === 0) {
       return;
@@ -130,7 +139,7 @@ export class MealPlanStore {
       const outcome = await this.suggestionRepository.suggest({
         householdId,
         dates,
-        preferences: this.preferences(),
+        preferences,
         avoidTitles,
         language,
       });
@@ -181,6 +190,8 @@ export class MealPlanStore {
   private applyRemoteChange(change: RemoteMealChange): void {
     if (change.kind === 'saved') {
       this.setMeal(change.meal);
+      clearTimeout(this.statusReloadTimer);
+      this.statusReloadTimer = setTimeout(() => void this.reload(), STATUS_RELOAD_DELAY_MS);
     } else {
       this.removeMeal(change.mealId);
     }

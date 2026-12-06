@@ -23,6 +23,7 @@ const TRASH_ICON_PATH =
  * - Swipe left: delete (trash icon appears behind the row).
  * - Pencil: edit the text in place; Enter or tapping elsewhere saves, Escape cancels.
  *   Edit mode also has a delete button, for users who can't swipe.
+ * - Selection mode: tap (or slide over the circles) to select several items.
  */
 @Component({
   selector: 'app-item-row',
@@ -63,6 +64,51 @@ const TRASH_ICON_PATH =
             <path stroke-linecap="round" stroke-linejoin="round" [attr.d]="trashIconPath" />
           </svg>
         </button>
+      } @else if (isSelecting()) {
+        <!-- Selection mode: the circle reacts to sliding over several rows (see DragSelect). -->
+        <div
+          class="relative flex w-full items-center rounded-2xl bg-surface"
+          [class.ring-2]="isSelected()"
+          [class.ring-accent]="isSelected()"
+        >
+          <span
+            data-select-handle
+            [attr.data-item-id]="item().id"
+            class="grid h-14 w-14 shrink-0 touch-none place-items-center"
+            aria-hidden="true"
+          >
+            <span
+              class="grid size-6 place-items-center rounded-full border-2"
+              [class.border-accent]="isSelected()"
+              [class.bg-accent]="isSelected()"
+              [class.text-accent-ink]="isSelected()"
+              [class.border-line]="!isSelected()"
+            >
+              @if (isSelected()) {
+                <svg
+                  class="size-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3"
+                >
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.5 4.5L19 7.5" />
+                </svg>
+              }
+            </span>
+          </span>
+          <button
+            type="button"
+            class="flex min-h-14 flex-1 items-center py-3 pr-4 text-left text-[17px] leading-snug"
+            [class.text-ink-muted]="item().isDone"
+            [class.line-through]="item().isDone"
+            [attr.aria-pressed]="isSelected()"
+            [attr.aria-label]="'item.select' | transloco: { name: item().name }"
+            (click)="selectionToggled.emit()"
+          >
+            {{ item().name }}
+          </button>
+        </div>
       } @else {
         <!-- Revealed behind the row while it is swiped to the left. -->
         <div
@@ -171,10 +217,14 @@ export class ItemRow {
   readonly item = input.required<ShoppingItem>();
   /** Added by someone else or the meal plan since the last visit. */
   readonly isNew = input(false);
+  /** Selection mode: tapping selects instead of checking off; no swipe or edit. */
+  readonly isSelecting = input(false);
+  readonly isSelected = input(false);
 
   readonly doneToggled = output();
   readonly renamed = output<string>();
   readonly removed = output();
+  readonly selectionToggled = output();
 
   protected readonly isEditing = signal(false);
   protected readonly trashIconPath = TRASH_ICON_PATH;
