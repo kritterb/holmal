@@ -9,7 +9,7 @@
 // Alexa cannot log in, so this function is deployed without JWT verification
 // (see supabase/config.jsonc). Instead it needs two secrets:
 //   ALEXA_SKILL_ID      the skill's ID from the Alexa developer console (amzn1.ask.skill.…)
-//   HOLMAL_ALEXA_TOKEN  a holmal_… key created in the app (menu → "Mit Siri hinzufügen")
+//   HOLMAL_ALEXA_TOKEN  a holmal_… key created in the app (menu → "Mit Alexa hinzufügen")
 // Items are added to the list of the person who created that key.
 // Setup guide: alexa/README.md
 
@@ -50,7 +50,7 @@ export default {
   },
 };
 
-/** Calls the same database function the Siri shortcut uses. */
+/** Calls the database function that adds spoken items to the list. */
 function addItemsWith(holmalToken: string): AddItems {
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
   const apiKey = publishableKey();

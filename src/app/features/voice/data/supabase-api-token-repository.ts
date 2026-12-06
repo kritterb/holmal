@@ -1,17 +1,14 @@
 import { inject, Injectable } from '@angular/core';
 import { environment } from '../../../../environments/environment';
 import { SUPABASE_CLIENT } from '../../../core/supabase/supabase-client';
-import { ApiToken, VoiceEndpoint } from '../api-token';
+import { ApiToken } from '../api-token';
 import { ApiTokenRepository } from './api-token-repository';
 
 @Injectable()
 export class SupabaseApiTokenRepository extends ApiTokenRepository {
   private readonly supabase = inject(SUPABASE_CLIENT);
 
-  readonly endpoint: VoiceEndpoint = {
-    url: `${environment.supabase?.url}/rest/v1/rpc/add_items_by_voice`,
-    apiKey: environment.supabase?.publishableKey ?? '',
-  };
+  readonly alexaEndpoint = `${environment.supabase?.url}/functions/v1/alexa`;
 
   async loadMyTokens(): Promise<ApiToken[]> {
     const { data, error } = await this.supabase

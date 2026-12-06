@@ -39,8 +39,8 @@ export const routes: Routes = [
         ],
       },
       {
-        path: 'siri',
-        title: 'holmal · Siri',
+        path: 'alexa',
+        title: 'holmal · Alexa',
         canActivate: [requireHousehold],
         loadComponent: () =>
           import('./features/voice/voice-assistant-page').then(

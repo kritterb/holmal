@@ -1,7 +1,8 @@
-import { ApiToken, VoiceEndpoint } from '../api-token';
+import { ApiToken } from '../api-token';
 
 export abstract class ApiTokenRepository {
-  abstract readonly endpoint: VoiceEndpoint;
+  /** Where the Alexa skill sends its requests (the `alexa` Edge Function). */
+  abstract readonly alexaEndpoint: string;
 
   /** The current user's tokens, newest first. */
   abstract loadMyTokens(): Promise<ApiToken[]>;

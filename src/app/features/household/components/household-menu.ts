@@ -93,7 +93,7 @@ const COPIED_HINT_DURATION_MS = 2000;
           <app-member-list class="block border-t border-line pt-3" />
 
           <a
-            routerLink="/siri"
+            routerLink="/alexa"
             class="-mx-1 flex items-center justify-between rounded-xl border-t border-line px-1 pt-3 text-[15px]"
             (click)="close()"
           >

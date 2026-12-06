@@ -7,10 +7,3 @@ export interface ApiToken {
   createdAt: Date;
   lastUsedAt: Date | null;
 }
-
-/** What a Siri shortcut needs to call holmal. */
-export interface VoiceEndpoint {
-  url: string;
-  /** The public API key; sent as `apikey` header. */
-  apiKey: string;
-}
