@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AuthService } from '../../../core/auth/auth-service';
@@ -8,7 +8,11 @@ import { HouseholdStore } from '../household-store';
 
 const COPIED_HINT_DURATION_MS = 2000;
 
-/** Button in the header that opens household info: invite code and logout. */
+/**
+ * Button in the header that opens household info: invite code, password and logout.
+ * The menu is a native modal <dialog>: it sits above everything, dims and blocks the
+ * list behind it, and closes via the close button, a tap outside, or Escape.
+ */
 @Component({
   selector: 'app-household-menu',
   imports: [ChangePasswordForm, TranslocoPipe],
@@ -16,10 +20,9 @@ const COPIED_HINT_DURATION_MS = 2000;
     <button
       type="button"
       class="grid size-11 place-items-center rounded-full text-ink-muted active:bg-surface"
-      aria-controls="household-menu"
+      aria-haspopup="dialog"
       [attr.aria-label]="'household.menuLabel' | transloco"
-      [attr.aria-expanded]="isOpen()"
-      (click)="isOpen.set(!isOpen())"
+      (click)="open()"
     >
       <svg
         class="size-6"
@@ -37,54 +40,96 @@ const COPIED_HINT_DURATION_MS = 2000;
       </svg>
     </button>
 
-    @if (isOpen() && householdStore.household(); as household) {
-      <div
-        id="household-menu"
-        class="absolute top-full right-3 left-3 z-20 mt-1 space-y-4 rounded-2xl bg-surface-raised p-4 shadow-xl shadow-black/50"
-        animate.enter="toast-enter"
-      >
-        <p class="font-semibold">{{ household.name }}</p>
-
-        <div>
-          <p class="text-sm font-medium">{{ 'household.inviteHeading' | transloco }}</p>
-          <p class="text-sm text-ink-muted">{{ 'household.inviteHint' | transloco }}</p>
-          <div class="mt-2 flex items-center gap-2">
-            <code
-              class="flex-1 rounded-xl bg-canvas px-3 py-2.5 text-center font-mono text-lg tracking-widest"
-            >
-              {{ household.inviteCode }}
-            </code>
+    <dialog
+      #dialog
+      class="household-dialog"
+      [attr.aria-label]="'household.menuLabel' | transloco"
+      (click)="closeOnBackdropTap($event)"
+      (close)="onDialogClosed()"
+    >
+      @if (isOpen() && householdStore.household(); as household) {
+        <div class="space-y-4 p-4">
+          <div class="-mt-1 -mr-2 flex items-center justify-between">
+            <p class="font-semibold">{{ household.name }}</p>
             <button
               type="button"
-              class="text-button shrink-0"
-              (click)="shareInviteCode(household.inviteCode)"
+              class="grid size-10 place-items-center rounded-full text-ink-muted active:bg-surface"
+              [attr.aria-label]="'household.closeMenu' | transloco"
+              (click)="close()"
             >
-              {{ (wasCopied() ? 'household.copied' : 'household.shareCode') | transloco }}
+              <svg
+                class="size-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                aria-hidden="true"
+              >
+                <path stroke-linecap="round" d="M6 6l12 12M18 6 6 18" />
+              </svg>
             </button>
           </div>
-        </div>
 
-        <div class="space-y-1 border-t border-line pt-3 text-sm">
-          <p class="truncate text-ink-muted">
-            {{ 'household.signedInAs' | transloco: { email: auth.user()?.email } }}
-          </p>
-          @if (isChangingPassword()) {
-            <app-change-password-form
-              (changed)="passwordChanged.set(true)"
-              (closed)="isChangingPassword.set(false)"
-            />
-          } @else {
-            <div class="-mx-2 flex items-center justify-between">
-              <button type="button" class="text-button" (click)="startChangingPassword()">
-                {{ (passwordChanged() ? 'password.changed' : 'password.changeAction') | transloco }}
-              </button>
-              <button type="button" class="text-button text-danger" (click)="signOut()">
-                {{ 'household.signOut' | transloco }}
+          <div>
+            <p class="text-sm font-medium">{{ 'household.inviteHeading' | transloco }}</p>
+            <p class="text-sm text-ink-muted">{{ 'household.inviteHint' | transloco }}</p>
+            <div class="mt-2 flex items-center gap-2">
+              <code
+                class="flex-1 rounded-xl bg-canvas px-3 py-2.5 text-center font-mono text-lg tracking-widest"
+              >
+                {{ household.inviteCode }}
+              </code>
+              <button
+                type="button"
+                class="text-button shrink-0"
+                (click)="shareInviteCode(household.inviteCode)"
+              >
+                {{ (wasCopied() ? 'household.copied' : 'household.shareCode') | transloco }}
               </button>
             </div>
-          }
+          </div>
+
+          <div class="space-y-1 border-t border-line pt-3 text-sm">
+            <p class="truncate text-ink-muted">
+              {{ 'household.signedInAs' | transloco: { email: auth.user()?.email } }}
+            </p>
+            @if (isChangingPassword()) {
+              <app-change-password-form
+                (changed)="passwordChanged.set(true)"
+                (closed)="isChangingPassword.set(false)"
+              />
+            } @else {
+              <div class="-mx-2 flex items-center justify-between">
+                <button type="button" class="text-button" (click)="startChangingPassword()">
+                  {{
+                    (passwordChanged() ? 'password.changed' : 'password.changeAction') | transloco
+                  }}
+                </button>
+                <button type="button" class="text-button text-danger" (click)="signOut()">
+                  {{ 'household.signOut' | transloco }}
+                </button>
+              </div>
+            }
+          </div>
         </div>
-      </div>
+      }
+    </dialog>
+  `,
+  styles: `
+    .household-dialog {
+      width: calc(100% - 1.5rem);
+      max-width: 34rem;
+      margin: calc(env(safe-area-inset-top) + 4.5rem) auto auto;
+      border-radius: 1rem;
+      background: var(--color-surface-raised);
+      color: var(--color-ink);
+      box-shadow: 0 20px 40px rgb(0 0 0 / 0.5);
+    }
+    .household-dialog::backdrop {
+      background: rgb(0 0 0 / 0.5);
+    }
+    .household-dialog[open] {
+      animation: slide-in 160ms ease-out;
     }
   `,
 })
@@ -94,6 +139,8 @@ export class HouseholdMenu {
   private readonly shoppingListStore = inject(ShoppingListStore);
   private readonly transloco = inject(TranslocoService);
   private readonly router = inject(Router);
+
+  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
   protected readonly isOpen = signal(false);
   protected readonly wasCopied = signal(false);
@@ -110,6 +157,28 @@ export class HouseholdMenu {
     await navigator.clipboard.writeText(code);
     this.wasCopied.set(true);
     setTimeout(() => this.wasCopied.set(false), COPIED_HINT_DURATION_MS);
+  }
+
+  protected open(): void {
+    this.isOpen.set(true);
+    this.dialog().nativeElement.showModal();
+  }
+
+  protected close(): void {
+    this.dialog().nativeElement.close();
+  }
+
+  /** A tap on the dimmed area hits the <dialog> itself; taps on its content hit inner elements. */
+  protected closeOnBackdropTap(event: MouseEvent): void {
+    if (event.target === this.dialog().nativeElement) {
+      this.close();
+    }
+  }
+
+  /** Runs for every way of closing, including Escape. */
+  protected onDialogClosed(): void {
+    this.isOpen.set(false);
+    this.isChangingPassword.set(false);
   }
 
   protected startChangingPassword(): void {
