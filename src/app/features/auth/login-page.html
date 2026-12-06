@@ -4,60 +4,50 @@
   <app-logo />
   <p class="mt-1 text-center text-ink-muted">{{ 'auth.tagline' | transloco }}</p>
 
-  @if (step() === 'enter-email') {
-    <form class="mt-10 space-y-3" (submit)="sendCode($event)">
-      <label class="block">
-        <span class="mb-1.5 block text-sm text-ink-muted">{{ 'auth.emailLabel' | transloco }}</span>
-        <input
-          #emailInput
-          class="text-field"
-          type="email"
-          autocomplete="email"
-          autocapitalize="off"
-          enterkeyhint="send"
-          required
-          [value]="email()"
-          (input)="email.set(emailInput.value)"
-        />
-      </label>
-      <button type="submit" class="primary-button" [disabled]="isBusy() || !email().trim()">
-        {{ 'auth.sendCode' | transloco }}
-      </button>
-    </form>
-  } @else {
-    <form class="mt-10 space-y-3" (submit)="verifyCode($event)">
-      <p class="text-center text-[15px]">{{ 'auth.codeSentTo' | transloco: { email: email() } }}</p>
-      <label class="block">
-        <span class="mb-1.5 block text-sm text-ink-muted">{{ 'auth.codeLabel' | transloco }}</span>
-        <input
-          #codeInput
-          class="text-field text-center font-mono text-2xl tracking-[0.5em]"
-          inputmode="numeric"
-          autocomplete="one-time-code"
-          [attr.maxlength]="codeLength"
-          [value]="code()"
-          (input)="updateCode(codeInput.value)"
-        />
-      </label>
-      <button
-        type="submit"
-        class="primary-button"
-        [disabled]="isBusy() || code().length !== codeLength"
-      >
-        {{ 'auth.verify' | transloco }}
-      </button>
-      <div class="flex justify-between pt-1 text-sm">
-        <button type="button" class="text-button" (click)="useOtherEmail()">
-          {{ 'auth.otherEmail' | transloco }}
-        </button>
-        <button type="button" class="text-button" [disabled]="isBusy()" (click)="sendCode()">
-          {{ 'auth.resendCode' | transloco }}
-        </button>
-      </div>
-    </form>
-  }
+  <form class="mt-10 space-y-3" (submit)="signIn($event)">
+    <label class="block">
+      <span class="mb-1.5 block text-sm text-ink-muted">{{ 'auth.emailLabel' | transloco }}</span>
+      <input
+        #emailInput
+        class="text-field"
+        type="email"
+        name="email"
+        autocomplete="username"
+        autocapitalize="off"
+        enterkeyhint="next"
+        required
+        [value]="email()"
+        (input)="email.set(emailInput.value)"
+      />
+    </label>
+    <label class="block">
+      <span class="mb-1.5 block text-sm text-ink-muted">{{
+        'auth.passwordLabel' | transloco
+      }}</span>
+      <input
+        #passwordInput
+        class="text-field"
+        type="password"
+        name="password"
+        autocomplete="current-password"
+        enterkeyhint="go"
+        required
+        [value]="password()"
+        (input)="password.set(passwordInput.value)"
+      />
+    </label>
+    <button
+      type="submit"
+      class="primary-button"
+      [disabled]="isBusy() || !email().trim() || !password()"
+    >
+      {{ 'auth.signIn' | transloco }}
+    </button>
+  </form>
 
   @if (errorKey(); as key) {
     <p class="mt-4 text-center text-danger" role="alert">{{ key | transloco }}</p>
   }
+
+  <p class="mt-8 text-center text-sm text-ink-muted">{{ 'auth.noAccountHint' | transloco }}</p>
 </main>

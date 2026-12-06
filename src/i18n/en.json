@@ -35,16 +35,12 @@
   "auth": {
     "tagline": "Your shared shopping list",
     "emailLabel": "Email address",
-    "sendCode": "Send code",
-    "codeSentTo": "We sent a 6-digit code to {{ email }}.",
-    "codeLabel": "Code from the email",
-    "verify": "Log in",
-    "otherEmail": "Use a different email",
-    "resendCode": "Send code again",
+    "passwordLabel": "Password",
+    "signIn": "Log in",
+    "noAccountHint": "No access yet? Ask whoever set up holmal for your household.",
     "errors": {
-      "unknownEmail": "This email address has not been enabled for holmal.",
+      "wrongCredentials": "Email address or password is wrong.",
       "rateLimited": "Too many attempts. Please wait a moment.",
-      "wrongCode": "The code is wrong or has expired.",
       "failed": "Something went wrong. Please try again."
     }
   },
@@ -76,5 +72,17 @@
     "title": "Could not load your data",
     "hint": "Check your internet connection and try again.",
     "retry": "Try again"
+  },
+  "password": {
+    "changeAction": "Change password",
+    "newPasswordLabel": "New password (at least {{ minLength }} characters)",
+    "save": "Save",
+    "cancel": "Cancel",
+    "changed": "Password changed ✓",
+    "errors": {
+      "tooWeak": "This password is too short or too simple.",
+      "sameAsBefore": "That is your current password.",
+      "failed": "Something went wrong. Please try again."
+    }
   }
 }

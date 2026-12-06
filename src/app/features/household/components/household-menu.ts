@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AuthService } from '../../../core/auth/auth-service';
+import { ChangePasswordForm } from '../../auth/components/change-password-form';
 import { ShoppingListStore } from '../../shopping/shopping-list-store';
 import { HouseholdStore } from '../household-store';
 
@@ -10,7 +11,7 @@ const COPIED_HINT_DURATION_MS = 2000;
 /** Button in the header that opens household info: invite code and logout. */
 @Component({
   selector: 'app-household-menu',
-  imports: [TranslocoPipe],
+  imports: [ChangePasswordForm, TranslocoPipe],
   template: `
     <button
       type="button"
@@ -63,13 +64,25 @@ const COPIED_HINT_DURATION_MS = 2000;
           </div>
         </div>
 
-        <div class="flex items-center justify-between border-t border-line pt-3 text-sm">
-          <span class="truncate text-ink-muted">
+        <div class="space-y-1 border-t border-line pt-3 text-sm">
+          <p class="truncate text-ink-muted">
             {{ 'household.signedInAs' | transloco: { email: auth.user()?.email } }}
-          </span>
-          <button type="button" class="text-button shrink-0 text-danger" (click)="signOut()">
-            {{ 'household.signOut' | transloco }}
-          </button>
+          </p>
+          @if (isChangingPassword()) {
+            <app-change-password-form
+              (changed)="passwordChanged.set(true)"
+              (closed)="isChangingPassword.set(false)"
+            />
+          } @else {
+            <div class="-mx-2 flex items-center justify-between">
+              <button type="button" class="text-button" (click)="startChangingPassword()">
+                {{ (passwordChanged() ? 'password.changed' : 'password.changeAction') | transloco }}
+              </button>
+              <button type="button" class="text-button text-danger" (click)="signOut()">
+                {{ 'household.signOut' | transloco }}
+              </button>
+            </div>
+          }
         </div>
       </div>
     }
@@ -84,6 +97,8 @@ export class HouseholdMenu {
 
   protected readonly isOpen = signal(false);
   protected readonly wasCopied = signal(false);
+  protected readonly isChangingPassword = signal(false);
+  protected readonly passwordChanged = signal(false);
 
   /** Opens the phone's share sheet (e.g. WhatsApp); falls back to copying the code. */
   protected async shareInviteCode(code: string): Promise<void> {
@@ -95,6 +110,11 @@ export class HouseholdMenu {
     await navigator.clipboard.writeText(code);
     this.wasCopied.set(true);
     setTimeout(() => this.wasCopied.set(false), COPIED_HINT_DURATION_MS);
+  }
+
+  protected startChangingPassword(): void {
+    this.passwordChanged.set(false);
+    this.isChangingPassword.set(true);
   }
 
   protected async signOut(): Promise<void> {
