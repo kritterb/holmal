@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, DOCUMENT, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { joinNames } from '../../shared/join-names';
@@ -41,10 +41,15 @@ export class ShoppingListPage {
   private readonly membersStore = inject(HouseholdMembersStore);
   protected readonly activeList = this.householdStore.activeList;
   private readonly transloco = inject(TranslocoService);
+  private readonly document = inject(DOCUMENT);
 
   protected readonly newItemText = signal('');
   protected readonly suggestions = computed(() => this.store.suggestionsFor(this.newItemText()));
   protected readonly toast = signal<Toast | null>(null);
+  /** The keyboard is open for the add field; it would cover a toast at the bottom. */
+  protected readonly isTyping = signal(false);
+  protected readonly toastBelowInput = computed(() => (this.isTyping() ? this.toast() : null));
+  protected readonly toastAtBottom = computed(() => (this.isTyping() ? null : this.toast()));
 
   /** Selection mode: pick several items, then check them off or delete them together. */
   protected readonly isSelecting = signal(false);
@@ -90,7 +95,15 @@ export class ShoppingListPage {
         name: result.item.name,
       });
       this.showToast(message, result.outcome !== 'already-on-list');
+      if (result.outcome !== 'already-on-list') {
+        this.showTopOfList();
+      }
     }
+  }
+
+  /** New items appear at the top; scroll there if the list was scrolled down. */
+  private showTopOfList(): void {
+    this.document.defaultView?.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   protected removeItem(item: ShoppingItem): void {

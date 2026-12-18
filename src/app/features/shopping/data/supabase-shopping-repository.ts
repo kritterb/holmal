@@ -9,7 +9,7 @@ type ItemRow = Tables<'shopping_items'>;
 
 // Includes the planned meals each item is needed for (via shopping_item_meals).
 const ITEM_COLUMNS =
-  'id, name, is_done, updated_at, created_at, created_by, added_by_plan, shopping_item_meals (meals (title, meal_date))';
+  'id, name, is_done, updated_at, created_at, listed_at, created_by, added_by_plan, shopping_item_meals (meals (title, meal_date))';
 
 @Injectable()
 export class SupabaseShoppingRepository extends ShoppingRepository {
@@ -99,7 +99,14 @@ export class SupabaseShoppingRepository extends ShoppingRepository {
 function toShoppingItem(
   row: Pick<
     ItemRow,
-    'id' | 'name' | 'is_done' | 'updated_at' | 'created_at' | 'created_by' | 'added_by_plan'
+    | 'id'
+    | 'name'
+    | 'is_done'
+    | 'updated_at'
+    | 'created_at'
+    | 'listed_at'
+    | 'created_by'
+    | 'added_by_plan'
   >,
   neededFor: PlannedMealRef[] = [],
 ): ShoppingItem {
@@ -109,6 +116,7 @@ function toShoppingItem(
     isDone: row.is_done,
     updatedAt: Date.parse(row.updated_at),
     createdAt: Date.parse(row.created_at),
+    listedAt: Date.parse(row.listed_at),
     createdBy: row.created_by,
     addedByPlan: row.added_by_plan,
     neededFor,

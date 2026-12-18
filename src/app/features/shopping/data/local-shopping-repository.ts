@@ -71,7 +71,8 @@ export class LocalShoppingRepository extends ShoppingRepository {
 /** Fills in fields that items stored by older versions of the app don't have yet. */
 function parseItems(json: string | null): ShoppingItem[] {
   const storedItems = JSON.parse(json ?? '[]') as Partial<ShoppingItem>[];
-  return storedItems.map((stored) =>
-    newShoppingItem(stored.name ?? '', { createdAt: stored.updatedAt, ...stored }),
-  );
+  return storedItems.map((stored) => {
+    const createdAt = stored.createdAt ?? stored.updatedAt;
+    return newShoppingItem(stored.name ?? '', { createdAt, listedAt: createdAt, ...stored });
+  });
 }

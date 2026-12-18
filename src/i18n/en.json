@@ -7,7 +7,7 @@
     "openItemsLabel": "Open items",
     "empty": {
       "title": "All done",
-      "hint": "Need something? Just type it below."
+      "hint": "Need something? Just type it above."
     },
     "doneHeading": "Done ({{ count }})",
     "newCount": "{{ count }} new",

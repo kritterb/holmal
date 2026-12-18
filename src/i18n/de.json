@@ -7,7 +7,7 @@
     "openItemsLabel": "Offene Artikel",
     "empty": {
       "title": "Alles erledigt",
-      "hint": "Was fehlt? Einfach unten eintippen."
+      "hint": "Was fehlt? Einfach oben eintippen."
     },
     "doneHeading": "Erledigt ({{ count }})",
     "newCount": "{{ count }} neu",

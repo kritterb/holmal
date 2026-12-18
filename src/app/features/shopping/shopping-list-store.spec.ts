@@ -196,7 +196,12 @@ describe('ShoppingListStore', () => {
       expect(store.openItems().map((item) => item.name)).toEqual(['Eier']);
 
       store.undoLastChange();
-      expect(store.openItems().map((item) => item.name)).toEqual(['Milch', 'Brot', 'Eier']);
+      expect(
+        store
+          .openItems()
+          .map((item) => item.name)
+          .sort(),
+      ).toEqual(['Brot', 'Eier', 'Milch']);
     });
 
     it('deletes several items and undoes them together', async () => {
@@ -217,6 +222,63 @@ describe('ShoppingListStore', () => {
       expect(store.clearDone()).toBe(2);
       expect(store.doneItems()).toEqual([]);
       expect(store.openItems().map((item) => item.name)).toEqual(['Milch']);
+    });
+  });
+
+  describe('order', () => {
+    let now: number;
+
+    beforeEach(() => {
+      now = 1_000;
+      vi.spyOn(Date, 'now').mockImplementation(() => now);
+    });
+    afterEach(() => vi.restoreAllMocks());
+
+    function addAt(store: ShoppingListStore, name: string, time: number): string {
+      now = time;
+      return store.addItem(name)!.item.id;
+    }
+
+    const openNames = (store: ShoppingListStore) => store.openItems().map((item) => item.name);
+
+    it('shows the newest items first', async () => {
+      const store = await createStore();
+      addAt(store, 'Milch', 1_000);
+      addAt(store, 'Brot', 2_000);
+      addAt(store, 'Eier', 3_000);
+
+      expect(openNames(store)).toEqual(['Eier', 'Brot', 'Milch']);
+    });
+
+    it('puts a bought item back at the top', async () => {
+      const store = await createStore([boughtItem('Butter')]);
+      addAt(store, 'Milch', 2_000);
+      addAt(store, 'Butter', 3_000);
+
+      expect(openNames(store)).toEqual(['Butter', 'Milch']);
+    });
+
+    it('moves an item that is reopened from "Erledigt" to the top', async () => {
+      const store = await createStore();
+      const milk = addAt(store, 'Milch', 1_000);
+      addAt(store, 'Brot', 2_000);
+      store.toggleDone(milk);
+
+      now = 3_000;
+      store.toggleDone(milk);
+
+      expect(openNames(store)).toEqual(['Milch', 'Brot']);
+    });
+
+    it('keeps the position when an item is renamed', async () => {
+      const store = await createStore();
+      const milk = addAt(store, 'Milch', 1_000);
+      addAt(store, 'Brot', 2_000);
+
+      now = 3_000;
+      store.renameItem(milk, 'Hafermilch');
+
+      expect(openNames(store)).toEqual(['Brot', 'Hafermilch']);
     });
   });
 });

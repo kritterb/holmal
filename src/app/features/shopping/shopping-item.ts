@@ -5,8 +5,10 @@ export interface ShoppingItem {
   isDone: boolean;
   /** Timestamp of the last change, used to sort "Zuletzt gekauft". */
   updatedAt: number;
-  /** When the item was put on the list. */
+  /** When the item was first created (used to highlight new items). */
   createdAt: number;
+  /** When the item went on the list, or back on it from "Erledigt". Newest are shown first. */
+  listedAt: number;
   /** Who put it on the list (user id); null if unknown. */
   createdBy: string | null;
   /** The meal plan put it on the list (and may take it off again). */
@@ -36,9 +38,30 @@ export function newShoppingItem(name: string, details: Partial<ShoppingItem> = {
     isDone: false,
     updatedAt: now,
     createdAt: now,
+    listedAt: now,
     createdBy: null,
     addedByPlan: false,
     neededFor: [],
     ...details,
   };
+}
+
+/**
+ * An item that goes back from "Erledigt" onto the list counts as freshly listed,
+ * so it shows up at the top. The database does the same (trigger on listed_at).
+ */
+export function withListingTime(
+  before: ShoppingItem | null,
+  after: ShoppingItem,
+  now = Date.now(),
+): ShoppingItem {
+  const isBackOnList = before !== null && before.isDone && !after.isDone;
+  return isBackOnList ? { ...after, listedAt: now } : after;
+}
+
+/** Newest on the list first. */
+export function byListingTime(items: ShoppingItem[]): ShoppingItem[] {
+  // The items array is in arrival order; reversing first keeps newer items in
+  // front when two were listed in the same millisecond.
+  return [...items].reverse().sort((a, b) => b.listedAt - a.listedAt);
 }
