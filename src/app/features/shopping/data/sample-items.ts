@@ -28,5 +28,5 @@ export function createSampleItems(): ShoppingItem[] {
 }
 
 function createItem(name: string, isDone: boolean, updatedAt: number): ShoppingItem {
-  return newShoppingItem(name, { isDone, updatedAt, createdAt: updatedAt });
+  return newShoppingItem(name, { isDone, updatedAt, createdAt: updatedAt, listedAt: updatedAt });
 }

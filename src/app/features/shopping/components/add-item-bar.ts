@@ -2,35 +2,15 @@ import { Component, ElementRef, input, model, output, viewChild } from '@angular
 import { TranslocoPipe } from '@jsverse/transloco';
 
 /**
- * Input pinned to the bottom of the screen (easy to reach with the thumb).
- * Suggestions appear above it while typing. The keyboard stays open after
- * adding, so several items can be entered in a row.
+ * Input at the top of the list, like in Bring!: new items appear right below it,
+ * and the keyboard never covers it. Suggestions appear below it while typing.
+ * The keyboard stays open after adding, so several items can be entered in a row.
  */
 @Component({
   selector: 'app-add-item-bar',
   imports: [TranslocoPipe],
   template: `
-    <form class="border-t border-line px-3 pt-2" (submit)="submitText($event)">
-      @if (suggestions().length > 0) {
-        <ul
-          class="-mx-3 mb-2 flex gap-2 overflow-x-auto px-3"
-          [attr.aria-label]="'addItem.suggestions' | transloco"
-        >
-          @for (suggestion of suggestions(); track suggestion) {
-            <li class="shrink-0">
-              <button
-                type="button"
-                class="rounded-full bg-surface-raised px-3.5 py-2 text-[15px]"
-                (pointerdown)="keepKeyboardOpen($event)"
-                (click)="pickSuggestion(suggestion)"
-              >
-                {{ suggestion }}
-              </button>
-            </li>
-          }
-        </ul>
-      }
-
+    <form (submit)="submitText($event)">
       <div class="flex items-center gap-2">
         <input
           #textInput
@@ -62,9 +42,29 @@ import { TranslocoPipe } from '@jsverse/transloco';
           </svg>
         </button>
       </div>
+
+      @if (suggestions().length > 0) {
+        <ul
+          class="-mx-3 mt-2 flex gap-2 overflow-x-auto px-3"
+          [attr.aria-label]="'addItem.suggestions' | transloco"
+        >
+          @for (suggestion of suggestions(); track suggestion) {
+            <li class="shrink-0">
+              <button
+                type="button"
+                class="rounded-full bg-surface-raised px-3.5 py-2 text-[15px]"
+                (pointerdown)="keepKeyboardOpen($event)"
+                (click)="pickSuggestion(suggestion)"
+              >
+                {{ suggestion }}
+              </button>
+            </li>
+          }
+        </ul>
+      }
     </form>
   `,
-  host: { class: 'block bg-canvas pb-2' },
+  host: { class: 'block' },
 })
 export class AddItemBar {
   readonly text = model('');

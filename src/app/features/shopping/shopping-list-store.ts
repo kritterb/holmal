@@ -4,7 +4,13 @@ import { StopWatching } from '../../core/data/stop-watching';
 import { Subject } from 'rxjs';
 import { COMMON_ITEMS } from './common-items';
 import { RemoteItemChange, ShoppingRepository } from './data/shopping-repository';
-import { newShoppingItem, normalizeItemName, ShoppingItem } from './shopping-item';
+import {
+  byListingTime,
+  newShoppingItem,
+  normalizeItemName,
+  ShoppingItem,
+  withListingTime,
+} from './shopping-item';
 
 export type AddOutcome = 'added' | 'put-back' | 'already-on-list';
 
@@ -51,8 +57,8 @@ export class ShoppingListStore {
 
   readonly isLoaded = signal(false);
 
-  /** Items still to buy, in the order they were added. */
-  readonly openItems = computed(() => this.items().filter((item) => !item.isDone));
+  /** Items still to buy, the ones put on the list most recently first. */
+  readonly openItems = computed(() => byListingTime(this.items().filter((item) => !item.isDone)));
 
   /** Checked-off items, most recently checked first. They also feed the suggestions. */
   readonly doneItems = computed(() =>
@@ -281,8 +287,9 @@ export class ShoppingListStore {
 
     for (const { before, after } of changes) {
       if (after) {
-        this.items.update((items) => upsert(items, after));
-        this.saveInBackground(this.repository.saveItem(listId, after));
+        const changedItem = withListingTime(before, after);
+        this.items.update((items) => upsert(items, changedItem));
+        this.saveInBackground(this.repository.saveItem(listId, changedItem));
       } else if (before) {
         this.items.update((items) => items.filter((item) => item.id !== before.id));
         this.saveInBackground(this.repository.deleteItem(before.id));
