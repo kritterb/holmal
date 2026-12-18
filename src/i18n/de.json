@@ -17,7 +17,10 @@
     "placeholder": "Was fehlt?",
     "inputLabel": "Artikel hinzufügen",
     "submit": "Hinzufügen",
-    "suggestions": "Vorschläge"
+    "suggestions": "Vorschläge",
+    "speak": "Artikel sprechen",
+    "stopListening": "Zuhören beenden",
+    "listening": "Ich höre zu …"
   },
   "item": {
     "checkOff": "{{ name }} abhaken",
@@ -35,7 +38,9 @@
     "alreadyOnList": "{{ name }} steht schon drauf",
     "deleted": "{{ name }} gelöscht",
     "undo": "Rückgängig",
-    "syncFailed": "Nicht gespeichert – keine Verbindung?"
+    "syncFailed": "Nicht gespeichert – keine Verbindung?",
+    "addedSeveral": "{{ names }} hinzugefügt",
+    "allAlreadyOnList": "{{ names }} stehen schon drauf"
   },
   "auth": {
     "tagline": "Eure gemeinsame Einkaufsliste",
@@ -223,5 +228,10 @@
     "checkedOff": "{{ count }} abgehakt",
     "deleted": "{{ count }} gelöscht",
     "doneCleared": "{{ count }} erledigte gelöscht"
+  },
+  "speech": {
+    "notAllowed": "Bitte erlaube holmal den Zugriff aufs Mikrofon.",
+    "noSpeech": "Ich habe nichts verstanden. Versuch es noch einmal.",
+    "unavailable": "Spracheingabe ist gerade nicht verfügbar. Du kannst auch das Mikrofon der Tastatur nutzen."
   }
 }

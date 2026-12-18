@@ -43,7 +43,9 @@
         class="mt-3 px-3"
         [(text)]="newItemText"
         [suggestions]="suggestions()"
-        (itemSubmitted)="addItem($event)"
+        (itemSubmitted)="addTypedItems($event)"
+        (itemsSpoken)="addSpokenItems($event)"
+        (speechFailed)="showSpeechProblem($event)"
         (focusin)="isTyping.set(true)"
         (focusout)="isTyping.set(false)"
       />

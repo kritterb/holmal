@@ -11,7 +11,9 @@ import { DragSelect, DragSelectChange } from './components/drag-select';
 import { ItemRow } from './components/item-row';
 import { UndoToast } from './components/undo-toast';
 import { ShoppingItem } from './shopping-item';
-import { AddOutcome, ShoppingListStore } from './shopping-list-store';
+import { AddOutcome, AddResult, ShoppingListStore } from './shopping-list-store';
+import { splitSpokenItems, splitTypedItems } from './split-items';
+import { SpeechProblem } from '../../core/speech/speech-recognizer';
 
 interface Toast {
   message: string;
@@ -19,6 +21,12 @@ interface Toast {
 }
 
 const TOAST_DURATION_MS = 4000;
+
+const SPEECH_PROBLEM_KEYS: Record<SpeechProblem, string> = {
+  'not-allowed': 'speech.notAllowed',
+  'no-speech': 'speech.noSpeech',
+  unavailable: 'speech.unavailable',
+};
 
 const TOAST_KEY_BY_OUTCOME: Record<AddOutcome, string> = {
   added: 'toast.added',
@@ -88,17 +96,47 @@ export class ShoppingListPage {
       .subscribe(() => this.showToast(this.transloco.translate('toast.syncFailed'), false));
   }
 
-  protected addItem(text: string): void {
-    const result = this.store.addItem(text);
-    if (result) {
-      const message = this.transloco.translate(TOAST_KEY_BY_OUTCOME[result.outcome], {
+  protected addTypedItems(text: string): void {
+    this.addItems(splitTypedItems(text));
+  }
+
+  protected addSpokenItems(text: string): void {
+    this.addItems(splitSpokenItems(text));
+  }
+
+  protected showSpeechProblem(problem: SpeechProblem): void {
+    this.showToast(this.transloco.translate(SPEECH_PROBLEM_KEYS[problem]), false);
+  }
+
+  private addItems(names: string[]): void {
+    const results = this.store.addItems(names);
+    if (results.length === 0) {
+      return;
+    }
+    const isOnListNow = results.filter((result) => result.outcome !== 'already-on-list');
+    this.showToast(this.describeAdding(results), isOnListNow.length > 0);
+    if (isOnListNow.length > 0) {
+      this.showTopOfList();
+    }
+  }
+
+  /** "Milch hinzugefügt" for one item, "Milch, Eier und Brot hinzugefügt" for several. */
+  private describeAdding(results: AddResult[]): string {
+    if (results.length === 1) {
+      const [result] = results;
+      return this.transloco.translate(TOAST_KEY_BY_OUTCOME[result.outcome], {
         name: result.item.name,
       });
-      this.showToast(message, result.outcome !== 'already-on-list');
-      if (result.outcome !== 'already-on-list') {
-        this.showTopOfList();
-      }
     }
+    const namesOf = (items: AddResult[]) =>
+      joinNames(
+        items.map((result) => result.item.name),
+        this.transloco.translate('members.and'),
+      );
+    const newOnList = results.filter((result) => result.outcome !== 'already-on-list');
+    return newOnList.length > 0
+      ? this.transloco.translate('toast.addedSeveral', { names: namesOf(newOnList) })
+      : this.transloco.translate('toast.allAlreadyOnList', { names: namesOf(results) });
   }
 
   /** New items appear at the top; scroll there if the list was scrolled down. */

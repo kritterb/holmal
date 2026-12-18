@@ -17,7 +17,10 @@
     "placeholder": "What do you need?",
     "inputLabel": "Add item",
     "submit": "Add",
-    "suggestions": "Suggestions"
+    "suggestions": "Suggestions",
+    "speak": "Say items",
+    "stopListening": "Stop listening",
+    "listening": "Listening …"
   },
   "item": {
     "checkOff": "Check off {{ name }}",
@@ -35,7 +38,9 @@
     "alreadyOnList": "{{ name }} is already on the list",
     "deleted": "{{ name }} deleted",
     "undo": "Undo",
-    "syncFailed": "Not saved – no connection?"
+    "syncFailed": "Not saved – no connection?",
+    "addedSeveral": "Added {{ names }}",
+    "allAlreadyOnList": "{{ names }} are already on the list"
   },
   "auth": {
     "tagline": "Your shared shopping list",
@@ -223,5 +228,10 @@
     "checkedOff": "{{ count }} checked off",
     "deleted": "{{ count }} deleted",
     "doneCleared": "{{ count }} done items deleted"
+  },
+  "speech": {
+    "notAllowed": "Please allow holmal to use the microphone.",
+    "noSpeech": "I didn't catch that. Please try again.",
+    "unavailable": "Voice input isn't available right now. You can also use the keyboard's microphone."
   }
 }
