@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { isPantryStaple } from './pantry.ts';
+import { isPantryStaple } from '../_shared/pantry.ts';
 
 /** The JSON shape every AI provider must return. */
 const MealSuggestion = z.object({

@@ -507,6 +507,13 @@
       "import_map": "./functions/suggest-meals/deno.json",
       "entrypoint": "./functions/suggest-meals/index.ts"
     },
+    // Turns free speech and "mach mal Lasagne" into list entries. Checks the user JWT itself.
+    "understand-items": {
+      "enabled": true,
+      "verify_jwt": false,
+      "import_map": "./functions/understand-items/deno.json",
+      "entrypoint": "./functions/understand-items/index.ts"
+    },
     // Called by Alexa, which cannot send a Supabase JWT. The function checks the skill ID instead.
     "alexa": {
       "enabled": true,

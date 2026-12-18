@@ -20,7 +20,8 @@
     "suggestions": "Suggestions",
     "speak": "Say items",
     "stopListening": "Stop listening",
-    "listening": "Listening …"
+    "listening": "Listening …",
+    "understanding": "✨ One moment …"
   },
   "item": {
     "checkOff": "Check off {{ name }}",
@@ -30,7 +31,8 @@
     "delete": "Delete {{ name }}",
     "new": "new",
     "neededFor": "for",
-    "select": "Select {{ name }}"
+    "select": "Select {{ name }}",
+    "forDish": "For {{ dish }}"
   },
   "toast": {
     "added": "{{ name }} added",
@@ -40,7 +42,10 @@
     "undo": "Undo",
     "syncFailed": "Not saved – no connection?",
     "addedSeveral": "Added {{ names }}",
-    "allAlreadyOnList": "{{ names }} are already on the list"
+    "allAlreadyOnList": "{{ names }} are already on the list",
+    "dishAdded": "Ingredients for {{ dish }} are on the list.",
+    "pantryHint": "You probably have {{ names }} at home.",
+    "aiUnavailable": "The AI is not available right now. Please type the ingredients one by one."
   },
   "auth": {
     "tagline": "Your shared shopping list",

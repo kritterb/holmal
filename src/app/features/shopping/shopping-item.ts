@@ -15,6 +15,8 @@ export interface ShoppingItem {
   addedByPlan: boolean;
   /** Planned meals this item is needed for, e.g. "Linsencurry" on Monday. */
   neededFor: PlannedMealRef[];
+  /** The dish it was put on the list for ("Mach mal Lasagne"), shown as "Für Lasagne". */
+  dish: string | null;
 }
 
 export interface PlannedMealRef {
@@ -42,6 +44,7 @@ export function newShoppingItem(name: string, details: Partial<ShoppingItem> = {
     createdBy: null,
     addedByPlan: false,
     neededFor: [],
+    dish: null,
     ...details,
   };
 }

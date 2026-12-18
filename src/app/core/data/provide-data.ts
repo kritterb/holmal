@@ -13,6 +13,9 @@ import { MockMealSuggestionRepository } from '../../features/meal-plan/data/mock
 import { SupabaseMealRepository } from '../../features/meal-plan/data/supabase-meal-repository';
 import { SupabaseMealSuggestionRepository } from '../../features/meal-plan/data/supabase-meal-suggestion-repository';
 import { SupabaseHouseholdRepository } from '../../features/household/data/supabase-household-repository';
+import { ItemUnderstandingRepository } from '../../features/shopping/data/item-understanding-repository';
+import { MockItemUnderstandingRepository } from '../../features/shopping/data/mock-item-understanding-repository';
+import { SupabaseItemUnderstandingRepository } from '../../features/shopping/data/supabase-item-understanding-repository';
 import { LocalShoppingRepository } from '../../features/shopping/data/local-shopping-repository';
 import { ShoppingRepository } from '../../features/shopping/data/shopping-repository';
 import { SupabaseShoppingRepository } from '../../features/shopping/data/supabase-shopping-repository';
@@ -35,6 +38,7 @@ export function provideData(): Provider[] {
       { provide: ApiTokenRepository, useClass: MockApiTokenRepository },
       { provide: MealRepository, useClass: MockMealRepository },
       { provide: MealSuggestionRepository, useClass: MockMealSuggestionRepository },
+      { provide: ItemUnderstandingRepository, useClass: MockItemUnderstandingRepository },
     ];
   }
 
@@ -46,5 +50,6 @@ export function provideData(): Provider[] {
     { provide: ApiTokenRepository, useClass: SupabaseApiTokenRepository },
     { provide: MealRepository, useClass: SupabaseMealRepository },
     { provide: MealSuggestionRepository, useClass: SupabaseMealSuggestionRepository },
+    { provide: ItemUnderstandingRepository, useClass: SupabaseItemUnderstandingRepository },
   ];
 }

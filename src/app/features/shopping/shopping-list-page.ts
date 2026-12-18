@@ -12,7 +12,7 @@ import { ItemRow } from './components/item-row';
 import { UndoToast } from './components/undo-toast';
 import { ShoppingItem } from './shopping-item';
 import { AddOutcome, AddResult, ShoppingListStore } from './shopping-list-store';
-import { splitSpokenItems, splitTypedItems } from './split-items';
+import { ItemInput } from './item-input';
 import { SpeechProblem } from '../../core/speech/speech-recognizer';
 
 interface Toast {
@@ -50,6 +50,7 @@ export class ShoppingListPage {
   protected readonly activeList = this.householdStore.activeList;
   private readonly transloco = inject(TranslocoService);
   private readonly document = inject(DOCUMENT);
+  protected readonly itemInput = inject(ItemInput);
 
   protected readonly newItemText = signal('');
   protected readonly suggestions = computed(() => this.store.suggestionsFor(this.newItemText()));
@@ -97,27 +98,47 @@ export class ShoppingListPage {
   }
 
   protected addTypedItems(text: string): void {
-    this.addItems(splitTypedItems(text));
+    void this.addFrom(text, 'typed');
   }
 
   protected addSpokenItems(text: string): void {
-    this.addItems(splitSpokenItems(text));
+    void this.addFrom(text, 'spoken');
   }
 
   protected showSpeechProblem(problem: SpeechProblem): void {
     this.showToast(this.transloco.translate(SPEECH_PROBLEM_KEYS[problem]), false);
   }
 
-  private addItems(names: string[]): void {
-    const results = this.store.addItems(names);
+  private async addFrom(text: string, source: 'typed' | 'spoken'): Promise<void> {
+    const toAdd = await this.itemInput.read(text, source);
+    if (!toAdd) {
+      this.showToast(this.transloco.translate('toast.aiUnavailable'), false);
+      return;
+    }
+    const results = this.store.addItems(toAdd.names, { dish: toAdd.dish });
     if (results.length === 0) {
       return;
     }
-    const isOnListNow = results.filter((result) => result.outcome !== 'already-on-list');
-    this.showToast(this.describeAdding(results), isOnListNow.length > 0);
-    if (isOnListNow.length > 0) {
+    const isOnListNow = results.some((result) => result.outcome !== 'already-on-list');
+    const message = toAdd.dish
+      ? this.describeDish(toAdd.dish, toAdd.pantryItems)
+      : this.describeAdding(results);
+    this.showToast(message, isOnListNow);
+    if (isOnListNow) {
       this.showTopOfList();
     }
+  }
+
+  /** "Zutaten für Lasagne auf der Liste. Salz und Olivenöl habt ihr sicher da." */
+  private describeDish(dish: string, pantryItems: string[]): string {
+    const added = this.transloco.translate('toast.dishAdded', { dish });
+    if (pantryItems.length === 0) {
+      return added;
+    }
+    const pantry = this.transloco.translate('toast.pantryHint', {
+      names: joinNames(pantryItems, this.transloco.translate('members.and')),
+    });
+    return `${added} ${pantry}`;
   }
 
   /** "Milch hinzugefügt" for one item, "Milch, Eier und Brot hinzugefügt" for several. */

@@ -20,7 +20,8 @@
     "suggestions": "Vorschläge",
     "speak": "Artikel sprechen",
     "stopListening": "Zuhören beenden",
-    "listening": "Ich höre zu …"
+    "listening": "Ich höre zu …",
+    "understanding": "✨ Einen Moment …"
   },
   "item": {
     "checkOff": "{{ name }} abhaken",
@@ -30,7 +31,8 @@
     "delete": "{{ name }} löschen",
     "new": "neu",
     "neededFor": "für",
-    "select": "{{ name }} auswählen"
+    "select": "{{ name }} auswählen",
+    "forDish": "Für {{ dish }}"
   },
   "toast": {
     "added": "{{ name }} hinzugefügt",
@@ -40,7 +42,10 @@
     "undo": "Rückgängig",
     "syncFailed": "Nicht gespeichert – keine Verbindung?",
     "addedSeveral": "{{ names }} hinzugefügt",
-    "allAlreadyOnList": "{{ names }} stehen schon drauf"
+    "allAlreadyOnList": "{{ names }} stehen schon drauf",
+    "dishAdded": "Zutaten für {{ dish }} auf der Liste.",
+    "pantryHint": "{{ names }} habt ihr sicher da.",
+    "aiUnavailable": "Die KI ist gerade nicht erreichbar. Tipp die Zutaten bitte einzeln ein."
   },
   "auth": {
     "tagline": "Eure gemeinsame Einkaufsliste",

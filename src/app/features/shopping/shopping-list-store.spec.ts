@@ -188,6 +188,18 @@ describe('ShoppingListStore', () => {
   });
 
   describe('bulk actions', () => {
+    it('marks the ingredients of a dish, including ones already on the list', async () => {
+      const store = await createStore();
+      store.addItem('Zwiebeln');
+
+      store.addItems(['Hackfleisch', 'Zwiebeln'], { dish: 'Lasagne' });
+
+      expect(store.openItems().map((item) => [item.name, item.dish])).toEqual([
+        ['Hackfleisch', 'Lasagne'],
+        ['Zwiebeln', 'Lasagne'],
+      ]);
+    });
+
     it('adds several items at once and undoes them together', async () => {
       const store = await createStore([boughtItem('Butter')]);
       store.addItem('Milch');

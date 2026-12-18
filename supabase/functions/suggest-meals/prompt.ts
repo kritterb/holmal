@@ -1,10 +1,6 @@
-import { PANTRY_STAPLES } from './pantry.ts';
+import type { Prompt } from '../_shared/ai/index.ts';
+import { PANTRY_STAPLES } from '../_shared/pantry.ts';
 import { SuggestMealsRequest } from './request.ts';
-
-export interface Prompt {
-  system: string;
-  user: string;
-}
 
 /** The instructions for the AI. The same prompt is used for every provider. */
 export function buildPrompt(request: SuggestMealsRequest, recentMealTitles: string[]): Prompt {
@@ -35,5 +31,6 @@ export function buildPrompt(request: SuggestMealsRequest, recentMealTitles: stri
       'Du bist ein Kochassistent für Familien. Du antwortest ausschließlich mit gültigem JSON ' +
       'im Format {"meals": [{"title": string, "description": string, "ingredients": string[], "pantryItems": string[]}]}.',
     user: rules.map((rule) => `- ${rule}`).join('\n'),
+    temperature: 0.9, // some variety, so "new suggestion" really brings something new
   };
 }
