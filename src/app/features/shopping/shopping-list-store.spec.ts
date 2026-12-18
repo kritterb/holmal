@@ -188,6 +188,22 @@ describe('ShoppingListStore', () => {
   });
 
   describe('bulk actions', () => {
+    it('adds several items at once and undoes them together', async () => {
+      const store = await createStore([boughtItem('Butter')]);
+      store.addItem('Milch');
+
+      const results = store.addItems(['Eier', 'Butter', 'Milch']);
+
+      expect(results.map((result) => result.outcome)).toEqual([
+        'added',
+        'put-back',
+        'already-on-list',
+      ]);
+      store.undoLastChange();
+      expect(store.openItems().map((item) => item.name)).toEqual(['Milch']);
+      expect(store.doneItems().map((item) => item.name)).toEqual(['Butter']);
+    });
+
     it('checks off several items and undoes them together', async () => {
       const store = await createStore();
       const ids = ['Milch', 'Brot', 'Eier'].map((name) => store.addItem(name)!.item.id);

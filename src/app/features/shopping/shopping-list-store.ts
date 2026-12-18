@@ -131,26 +131,38 @@ export class ShoppingListStore {
    * is reused instead of creating a duplicate. Returns null for empty input.
    */
   addItem(rawName: string): AddResult | null {
-    const name = normalizeItemName(rawName);
-    if (!name) {
-      return null;
-    }
+    return this.addItems([rawName])[0] ?? null;
+  }
 
+  /** Puts several items on the list at once (one undo for all); skips empty names. */
+  addItems(rawNames: readonly string[]): AddResult[] {
+    const names = rawNames.map(normalizeItemName).filter((name) => name !== '');
+    const planned = [...new Set(names)].map((name) => this.planAdding(name));
+
+    this.commit(planned.flatMap(({ change }) => (change ? [change] : [])));
+    return planned.map(({ result }) => result);
+  }
+
+  private planAdding(name: string): { result: AddResult; change: ItemChange | null } {
     const existingItem = this.findByName(name);
 
     if (existingItem && !existingItem.isDone) {
-      return { outcome: 'already-on-list', item: existingItem };
+      return { result: { outcome: 'already-on-list', item: existingItem }, change: null };
     }
 
     if (existingItem) {
       const itemBackOnList = this.withTimestamp({ ...existingItem, isDone: false });
-      this.commit([{ before: existingItem, after: itemBackOnList }]);
-      return { outcome: 'put-back', item: itemBackOnList };
+      return {
+        result: { outcome: 'put-back', item: itemBackOnList },
+        change: { before: existingItem, after: itemBackOnList },
+      };
     }
 
     const newItem = newShoppingItem(name, { createdBy: this.auth.user()?.id ?? null });
-    this.commit([{ before: null, after: newItem }]);
-    return { outcome: 'added', item: newItem };
+    return {
+      result: { outcome: 'added', item: newItem },
+      change: { before: null, after: newItem },
+    };
   }
 
   toggleDone(itemId: string): void {
