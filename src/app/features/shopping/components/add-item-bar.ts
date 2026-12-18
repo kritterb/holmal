@@ -1,4 +1,13 @@
-import { Component, ElementRef, inject, input, model, output, viewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  input,
+  model,
+  output,
+  viewChild,
+} from '@angular/core';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import {
   SpeechProblem,
@@ -21,15 +30,13 @@ import {
         <input
           #textInput
           class="h-12 flex-1 rounded-full bg-surface px-5 text-[16px] outline-none focus-visible:outline-none placeholder:text-ink-muted focus-visible:ring-2 focus-visible:ring-accent"
-          [placeholder]="
-            (speech.isListening() ? 'addItem.listening' : 'addItem.placeholder') | transloco
-          "
+          [placeholder]="placeholderKey() | transloco"
           [attr.aria-label]="'addItem.inputLabel' | transloco"
           autocomplete="off"
           autocapitalize="sentences"
           enterkeyhint="send"
           [value]="speech.isListening() ? speech.transcript() : text()"
-          [readOnly]="speech.isListening()"
+          [readOnly]="speech.isListening() || isUnderstanding()"
           (input)="text.set(textInput.value)"
         />
         @if (speech.isSupported) {
@@ -108,6 +115,8 @@ import {
 export class AddItemBar {
   readonly text = model('');
   readonly suggestions = input<string[]>([]);
+  /** The AI is working on the last input ("mach mal Lasagne"). */
+  readonly isUnderstanding = input(false);
 
   readonly itemSubmitted = output<string>();
   /** Everything said in one go, e.g. "Milch, Eier und Brot". */
@@ -127,6 +136,13 @@ export class AddItemBar {
   protected pickSuggestion(suggestion: string): void {
     this.submit(suggestion);
   }
+
+  protected readonly placeholderKey = computed(() => {
+    if (this.speech.isListening()) {
+      return 'addItem.listening';
+    }
+    return this.isUnderstanding() ? 'addItem.understanding' : 'addItem.placeholder';
+  });
 
   protected async toggleListening(): Promise<void> {
     if (this.speech.isListening()) {

@@ -9,7 +9,7 @@ type ItemRow = Tables<'shopping_items'>;
 
 // Includes the planned meals each item is needed for (via shopping_item_meals).
 const ITEM_COLUMNS =
-  'id, name, is_done, updated_at, created_at, listed_at, created_by, added_by_plan, shopping_item_meals (meals (title, meal_date))';
+  'id, name, is_done, updated_at, created_at, listed_at, created_by, added_by_plan, dish, shopping_item_meals (meals (title, meal_date))';
 
 @Injectable()
 export class SupabaseShoppingRepository extends ShoppingRepository {
@@ -46,9 +46,13 @@ export class SupabaseShoppingRepository extends ShoppingRepository {
   }
 
   async saveItem(listId: string, item: ShoppingItem): Promise<void> {
-    const { error } = await this.supabase
-      .from('shopping_items')
-      .upsert({ id: item.id, list_id: listId, name: item.name, is_done: item.isDone });
+    const { error } = await this.supabase.from('shopping_items').upsert({
+      id: item.id,
+      list_id: listId,
+      name: item.name,
+      is_done: item.isDone,
+      dish: item.dish,
+    });
 
     if (error) {
       throw error;
@@ -107,6 +111,7 @@ function toShoppingItem(
     | 'listed_at'
     | 'created_by'
     | 'added_by_plan'
+    | 'dish'
   >,
   neededFor: PlannedMealRef[] = [],
 ): ShoppingItem {
@@ -120,5 +125,6 @@ function toShoppingItem(
     createdBy: row.created_by,
     addedByPlan: row.added_by_plan,
     neededFor,
+    dish: row.dish,
   };
 }

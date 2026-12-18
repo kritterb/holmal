@@ -3,7 +3,7 @@
 //   app ──POST {householdId, dates, preferences}──► here
 //        1. check the request and the daily limit
 //        2. collect recent meals, so the AI doesn't repeat itself
-//        3. ask the configured AI provider (see providers/index.ts)
+//        3. ask the configured AI provider (see ../_shared/ai/index.ts)
 //        4. check and tidy the answer (suggestions.ts)
 //        5. save each meal with save_meal(), which also updates the shopping list
 //
@@ -14,7 +14,8 @@ import '@supabase/functions-js/edge-runtime.d.ts';
 import { withSupabase } from '@supabase/server';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { buildPrompt } from './prompt.ts';
-import { createProvider } from './providers/index.ts';
+import { createProvider } from '../_shared/ai/index.ts';
+import { fakeMealAnswer } from './fake-meals.ts';
 import { SuggestMealsRequest } from './request.ts';
 import { InvalidSuggestionsError, MealSuggestion, parseSuggestions } from './suggestions.ts';
 
@@ -47,7 +48,7 @@ export default {
     let suggestions: MealSuggestion[];
     try {
       const recentMealTitles = await loadRecentMealTitles(ctx.supabase, request);
-      const answer = await createProvider().suggest(buildPrompt(request, recentMealTitles));
+      const answer = await createProvider(fakeMealAnswer).complete(buildPrompt(request, recentMealTitles));
       suggestions = parseSuggestions(answer, request.dates.length);
     } catch (error) {
       console.error('AI suggestion failed', error);

@@ -43,6 +43,7 @@
         class="mt-3 px-3"
         [(text)]="newItemText"
         [suggestions]="suggestions()"
+        [isUnderstanding]="itemInput.isUnderstanding()"
         (itemSubmitted)="addTypedItems($event)"
         (itemsSpoken)="addSpokenItems($event)"
         (speechFailed)="showSpeechProblem($event)"

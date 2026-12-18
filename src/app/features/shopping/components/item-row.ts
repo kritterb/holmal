@@ -162,6 +162,11 @@ const TRASH_ICON_PATH =
             } @else {
               <span class="min-w-0 flex-1">
                 <span class="block text-[17px] leading-snug">{{ item().name }}</span>
+                @if (item().dish; as dish) {
+                  <span class="block truncate text-xs text-open-muted">
+                    {{ 'item.forDish' | transloco: { dish } }}
+                  </span>
+                }
                 @if (item().neededFor.length > 0) {
                   <span class="block truncate text-xs text-open-muted">
                     {{ 'item.neededFor' | transloco }}

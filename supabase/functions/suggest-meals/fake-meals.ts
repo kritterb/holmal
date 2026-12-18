@@ -1,5 +1,4 @@
-import { Prompt } from '../prompt.ts';
-import { MealSuggestionProvider } from './provider.ts';
+import type { Prompt } from '../_shared/ai/index.ts';
 
 const FAKE_MEALS = [
   { title: 'Linsencurry', description: 'Cremiges Curry mit roten Linsen und Kokosmilch.', ingredients: ['Rote Linsen', 'Kokosmilch', 'Zwiebeln', 'Ingwer'], pantryItems: ['Currypulver', 'Salz'] },
@@ -11,11 +10,9 @@ const FAKE_MEALS = [
   { title: 'Chili sin Carne', description: 'Würziges Chili mit Bohnen und Mais.', ingredients: ['Kidneybohnen', 'Mais', 'Passierte Tomaten', 'Zwiebeln'], pantryItems: ['Paprikapulver', 'Salz'] },
 ];
 
-/** For testing without costs: set AI_PROVIDER=fake. Picks random meals from a fixed list. */
-export class FakeProvider implements MealSuggestionProvider {
-  async suggest(prompt: Prompt): Promise<unknown> {
-    const count = Number(prompt.user.match(/genau (\d+)/)?.[1] ?? 1);
-    const shuffled = [...FAKE_MEALS].sort(() => Math.random() - 0.5);
-    return { meals: shuffled.slice(0, count) };
-  }
+/** The fake provider's answer (AI_PROVIDER=fake): random meals from a fixed list. */
+export function fakeMealAnswer(prompt: Prompt): unknown {
+  const count = Number(prompt.user.match(/genau (\d+)/)?.[1] ?? 1);
+  const shuffled = [...FAKE_MEALS].sort(() => Math.random() - 0.5);
+  return { meals: shuffled.slice(0, count) };
 }

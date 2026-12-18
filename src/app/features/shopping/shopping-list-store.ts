@@ -134,31 +134,46 @@ export class ShoppingListStore {
     return this.addItems([rawName])[0] ?? null;
   }
 
-  /** Puts several items on the list at once (one undo for all); skips empty names. */
-  addItems(rawNames: readonly string[]): AddResult[] {
+  /**
+   * Puts several items on the list at once (one undo for all); skips empty names.
+   * `dish` marks them as ingredients for a dish ("Für Lasagne").
+   */
+  addItems(
+    rawNames: readonly string[],
+    { dish = null }: { dish?: string | null } = {},
+  ): AddResult[] {
     const names = rawNames.map(normalizeItemName).filter((name) => name !== '');
-    const planned = [...new Set(names)].map((name) => this.planAdding(name));
+    const planned = [...new Set(names)].map((name) => this.planAdding(name, dish));
 
     this.commit(planned.flatMap(({ change }) => (change ? [change] : [])));
     return planned.map(({ result }) => result);
   }
 
-  private planAdding(name: string): { result: AddResult; change: ItemChange | null } {
+  private planAdding(
+    name: string,
+    dish: string | null,
+  ): { result: AddResult; change: ItemChange | null } {
     const existingItem = this.findByName(name);
 
     if (existingItem && !existingItem.isDone) {
-      return { result: { outcome: 'already-on-list', item: existingItem }, change: null };
+      // Already on the list, but now also needed for a dish: show that too.
+      const isNowForDish = dish !== null && existingItem.dish === null;
+      const item = isNowForDish ? this.withTimestamp({ ...existingItem, dish }) : existingItem;
+      return {
+        result: { outcome: 'already-on-list', item },
+        change: isNowForDish ? { before: existingItem, after: item } : null,
+      };
     }
 
     if (existingItem) {
-      const itemBackOnList = this.withTimestamp({ ...existingItem, isDone: false });
+      const itemBackOnList = this.withTimestamp({ ...existingItem, isDone: false, dish });
       return {
         result: { outcome: 'put-back', item: itemBackOnList },
         change: { before: existingItem, after: itemBackOnList },
       };
     }
 
-    const newItem = newShoppingItem(name, { createdBy: this.auth.user()?.id ?? null });
+    const newItem = newShoppingItem(name, { createdBy: this.auth.user()?.id ?? null, dish });
     return {
       result: { outcome: 'added', item: newItem },
       change: { before: null, after: newItem },

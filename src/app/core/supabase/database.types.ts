@@ -209,6 +209,7 @@ export type Database = {
           added_by_plan: boolean;
           created_at: string;
           created_by: string | null;
+          dish: string | null;
           id: string;
           is_done: boolean;
           list_id: string;
@@ -221,6 +222,7 @@ export type Database = {
           added_by_plan?: boolean;
           created_at?: string;
           created_by?: string | null;
+          dish?: string | null;
           id?: string;
           is_done?: boolean;
           list_id: string;
@@ -232,6 +234,7 @@ export type Database = {
           added_by_plan?: boolean;
           created_at?: string;
           created_by?: string | null;
+          dish?: string | null;
           id?: string;
           is_done?: boolean;
           list_id?: string;

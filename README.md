@@ -39,15 +39,31 @@ Im Mock-Modus liegen die Daten nur im Browser. Zurücksetzen: localStorage-Eintr
 - Sprachmodell: `alexa/interaction-model.de-DE.json`
 - Einrichtung Schritt für Schritt: [`alexa/README.md`](alexa/README.md)
 
-## KI-Vorschläge für den Wochenplan
+## KI
 
-Die Edge Function `supabase/functions/suggest-meals` schlägt Mittagessen vor und trägt sie über `save_meal()` in den Plan ein (dadurch landen die Zutaten auch auf der Einkaufsliste).
+Beide KI-Funktionen nutzen die gemeinsame Anbindung in `supabase/functions/_shared/ai/`.
 
 - Anbieter über Supabase-Secrets wählbar, ohne Code-Änderung: `AI_PROVIDER` (`mistral` oder `fake` zum kostenlosen Testen), `AI_MODEL` (z. B. `mistral-small-latest`), `AI_API_KEY`
-- Neuer Anbieter: eine Datei in `providers/` anlegen und in `providers/index.ts` eintragen
-- Tageslimit: 60 Anfragen pro Haushalt (`register_ai_request()`)
-- Tests: `cd supabase/functions/suggest-meals && deno test`
-- Deployen: `supabase functions deploy suggest-meals --use-api` (kein Docker nötig)
+- Neuer Anbieter: eine Datei in `_shared/ai/` anlegen und in `_shared/ai/index.ts` eintragen
+- Tageslimit: 60 Anfragen pro Haushalt für beide Funktionen zusammen (`register_ai_request()`)
+- Vorratsdinge (Salz, Öl, …): `_shared/pantry.ts`, gleich wie `src/app/features/meal-plan/pantry-staples.ts`
+
+### Wochenplan: `suggest-meals`
+
+Schlägt Mittagessen vor und trägt sie über `save_meal()` in den Plan ein (dadurch landen die Zutaten auch auf der Einkaufsliste).
+
+### Einkaufsliste: `understand-items`
+
+Macht aus gesprochenem Text („Milch, ach ja, und zwei Gurken, Eier haben wir noch“) und Gerichten („mach mal Lasagne“) einzelne Einträge. Die Zutaten eines Gerichts zeigen „Für Lasagne“ (`shopping_items.dish`).
+
+- Getippter Text geht nur bei „mach mal …“, „Zutaten für …“, „wir kochen …“ an die KI, sonst teilen einfache Regeln ihn auf (`split-items.ts`).
+- Gesprochener Text geht immer an die KI. Antwortet sie nicht innerhalb von 10 Sekunden, greifen die Regeln.
+- Die Funktion liest nur; die App setzt die Artikel selbst auf die Liste.
+
+### Testen und Deployen
+
+- Tests: `cd supabase/functions/<name> && deno test`
+- Deployen: `supabase functions deploy suggest-meals understand-items --use-api` (kein Docker nötig)
 
 ## Deployment (Vercel)
 

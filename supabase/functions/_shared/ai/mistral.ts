@@ -1,17 +1,16 @@
-import { Prompt } from '../prompt.ts';
-import { MealSuggestionProvider, ProviderError } from './provider.ts';
+import { AiProvider, Prompt, ProviderError } from './provider.ts';
 
 const MISTRAL_CHAT_URL = 'https://api.mistral.ai/v1/chat/completions';
 const TIMEOUT_MS = 30_000;
 
 /** Mistral AI (EU). Uses JSON mode, so the answer is always a JSON object. */
-export class MistralProvider implements MealSuggestionProvider {
+export class MistralProvider implements AiProvider {
   constructor(
     private readonly apiKey: string,
     private readonly model: string,
   ) {}
 
-  async suggest(prompt: Prompt): Promise<unknown> {
+  async complete(prompt: Prompt): Promise<unknown> {
     const response = await fetch(MISTRAL_CHAT_URL, {
       method: 'POST',
       headers: {
@@ -25,7 +24,7 @@ export class MistralProvider implements MealSuggestionProvider {
           { role: 'user', content: prompt.user },
         ],
         response_format: { type: 'json_object' },
-        temperature: 0.9, // some variety, so "new suggestion" really brings something new
+        temperature: prompt.temperature,
       }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
