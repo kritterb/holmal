@@ -43,7 +43,7 @@ import { ItemRow } from './item-row';
       </div>
 
       @if (isExpanded()) {
-        <ul id="done-items" class="space-y-1.5 opacity-80">
+        <ul id="done-items" class="space-y-1.5">
           @for (item of items(); track item.id) {
             <li animate.enter="item-enter" animate.leave="item-leave">
               <app-item-row

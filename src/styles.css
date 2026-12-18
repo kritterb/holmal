@@ -13,6 +13,10 @@
   --color-danger: #ff7a7a;
   --color-success: #4ade80;
   --color-danger-strong: #d8434a;
+  /* Item rows: green = still to buy, red = bought. Text contrast checked for WCAG AA. */
+  --color-open: #1b4632;
+  --color-open-muted: #b5c8bd;
+  --color-done: #4a1f26;
 }
 
 /* Height of the bottom tab bar; pages keep this space free. 0 while typing (bar hidden). */

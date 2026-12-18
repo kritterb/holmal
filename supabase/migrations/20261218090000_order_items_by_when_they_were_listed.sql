@@ -7,7 +7,10 @@ alter table public.shopping_items
   add column listed_at timestamptz not null default now();
 
 -- Existing items: the best guess we have is when they were created.
+-- The updated_at trigger is paused, so "Erledigt" keeps its "last bought" order.
+alter table public.shopping_items disable trigger shopping_items_set_updated_at;
 update public.shopping_items set listed_at = created_at;
+alter table public.shopping_items enable trigger shopping_items_set_updated_at;
 
 
 -- Every way of putting an item back (app, add_items_by_voice, save_meal) flips is_done

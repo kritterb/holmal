@@ -18,7 +18,8 @@ const TRASH_ICON_PATH =
   'M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3';
 
 /**
- * One item on the list.
+ * One item on the list: green while still to buy, red once bought (and crossed out,
+ * so the state doesn't rely on colour alone).
  * - Tap: check it off, or put a done item back on the list.
  * - Swipe left: delete (trash icon appears behind the row).
  * - Pencil: edit the text in place; Enter or tapping elsewhere saves, Escape cancels.
@@ -38,7 +39,7 @@ const TRASH_ICON_PATH =
       @if (isEditing()) {
         <input
           #nameInput
-          class="min-w-0 flex-1 bg-transparent py-3 pl-[3.25rem] text-[17px] outline-none focus-visible:outline-none"
+          class="min-w-0 flex-1 bg-transparent py-3 pl-4 text-[17px] outline-none focus-visible:outline-none"
           [attr.aria-label]="'item.editInput' | transloco"
           enterkeyhint="done"
           [value]="item().name"
@@ -67,7 +68,9 @@ const TRASH_ICON_PATH =
       } @else if (isSelecting()) {
         <!-- Selection mode: the circle reacts to sliding over several rows (see DragSelect). -->
         <div
-          class="relative flex w-full items-center rounded-2xl bg-surface"
+          class="relative flex w-full items-center rounded-2xl"
+          [class.bg-open]="!item().isDone"
+          [class.bg-done]="item().isDone"
           [class.ring-2]="isSelected()"
           [class.ring-accent]="isSelected()"
         >
@@ -131,7 +134,9 @@ const TRASH_ICON_PATH =
         <div
           appSwipeToDelete
           #swipe="swipe"
-          class="relative flex w-full items-center rounded-2xl bg-surface"
+          class="relative flex w-full items-center rounded-2xl"
+          [class.bg-open]="!item().isDone"
+          [class.bg-done]="item().isDone"
           (swipedAway)="removed.emit()"
         >
           @if (isNew()) {
@@ -144,39 +149,21 @@ const TRASH_ICON_PATH =
           }
           <button
             type="button"
-            class="flex min-h-14 flex-1 items-center gap-3.5 py-3 pl-4 text-left"
+            class="flex min-h-14 flex-1 items-center py-3 pl-4 text-left"
             [attr.aria-label]="
               (item().isDone ? 'item.reopen' : 'item.checkOff') | transloco: { name: item().name }
             "
             (click)="doneToggled.emit()"
           >
             @if (item().isDone) {
-              <span
-                class="grid size-6 shrink-0 place-items-center rounded-full bg-ink-muted/40 text-canvas"
-                aria-hidden="true"
-              >
-                <svg
-                  class="size-4"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="3"
-                >
-                  <path stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.5 4.5L19 7.5" />
-                </svg>
-              </span>
               <span class="flex-1 text-[17px] leading-snug text-ink-muted line-through">{{
                 item().name
               }}</span>
             } @else {
-              <span
-                class="size-6 shrink-0 rounded-full border-2 border-ink-muted/50"
-                aria-hidden="true"
-              ></span>
               <span class="min-w-0 flex-1">
                 <span class="block text-[17px] leading-snug">{{ item().name }}</span>
                 @if (item().neededFor.length > 0) {
-                  <span class="block truncate text-xs text-ink-muted">
+                  <span class="block truncate text-xs text-open-muted">
                     {{ 'item.neededFor' | transloco }}
                     @for (meal of item().neededFor; track meal.date; let last = $last) {
                       {{ meal.title }} · {{ asDate(meal.date) | date: 'EEE' : undefined : language
