@@ -56,3 +56,14 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Design services around a single responsibility
 - Prefer the `@Service` decorator over `@Injectable({providedIn: 'root'})` for new singleton services (Angular v22+)
 - Use the `inject()` function instead of constructor injection
+
+## Git and Pull Requests
+
+- Commit messages are **exactly one line** in Conventional Commits format with a scope: `type(scope): short description`, e.g. `feat(shopping): make swipe to delete easier`
+  - No body, no bullet list, **no `Co-Authored-By` trailer**. Commit with `git commit -m "…"` only
+  - Types: `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `style`, `perf`, `build`, `ci`
+  - Scopes: `shopping`, `meal-plan`, `household`, `voice`, `alexa`, `auth`, `pwa`, `i18n`, `db` (migrations), `ai` (Edge Functions)
+  - Commit messages are in English; one logical change per commit
+- PR titles use the same format. PR descriptions are in English and hold all explanations (summary, test plan)
+- Always branch from `main` and open PRs against `main`; never stack PRs on other feature branches
+- Changes to production (Supabase migrations, Edge Function deploys, secrets) need the user's explicit approval first
