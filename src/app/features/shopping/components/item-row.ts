@@ -18,7 +18,7 @@ const TRASH_ICON_PATH =
   'M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3';
 
 /**
- * One item on the list: green while still to buy, red once bought (and crossed out,
+ * One item on the list: red while still to buy, green once bought (and crossed out,
  * so the state doesn't rely on colour alone).
  * - Tap: check it off, or put a done item back on the list.
  * - Swipe left: delete (trash icon appears behind the row).
@@ -68,7 +68,7 @@ const TRASH_ICON_PATH =
       } @else if (isSelecting()) {
         <!-- Selection mode: the circle reacts to sliding over several rows (see DragSelect). -->
         <div
-          class="relative flex w-full items-center rounded-2xl"
+          class="relative flex w-full items-center rounded-2xl text-white"
           [class.bg-open]="!item().isDone"
           [class.bg-done]="item().isDone"
           [class.ring-2]="isSelected()"
@@ -103,7 +103,6 @@ const TRASH_ICON_PATH =
           <button
             type="button"
             class="flex min-h-14 flex-1 items-center py-3 pr-4 text-left text-[17px] leading-snug"
-            [class.text-ink-muted]="item().isDone"
             [class.line-through]="item().isDone"
             [attr.aria-pressed]="isSelected()"
             [attr.aria-label]="'item.select' | transloco: { name: item().name }"
@@ -115,7 +114,7 @@ const TRASH_ICON_PATH =
       } @else {
         <!-- Revealed behind the row while it is swiped to the left. -->
         <div
-          class="absolute inset-0 flex items-center justify-end rounded-2xl bg-danger-strong pr-5 text-white"
+          class="absolute inset-0 flex items-center justify-end rounded-2xl bg-surface-raised pr-5 text-danger"
           [class.invisible]="swipe.offset() === 0"
           aria-hidden="true"
         >
@@ -134,7 +133,7 @@ const TRASH_ICON_PATH =
         <div
           appSwipeToDelete
           #swipe="swipe"
-          class="relative flex w-full items-center rounded-2xl"
+          class="relative flex w-full items-center rounded-2xl text-white"
           [class.bg-open]="!item().isDone"
           [class.bg-done]="item().isDone"
           (swipedAway)="removed.emit()"
@@ -142,7 +141,7 @@ const TRASH_ICON_PATH =
           @if (isNew()) {
             <!-- Marks items added by others or the meal plan since the last visit. -->
             <span
-              class="absolute inset-y-2.5 left-0 w-1 rounded-r-full bg-accent"
+              class="absolute inset-y-2.5 left-0 w-1 rounded-r-full bg-white"
               [attr.aria-label]="'item.new' | transloco"
               role="img"
             ></span>
@@ -156,9 +155,7 @@ const TRASH_ICON_PATH =
             (click)="doneToggled.emit()"
           >
             @if (item().isDone) {
-              <span class="flex-1 text-[17px] leading-snug text-ink-muted line-through">{{
-                item().name
-              }}</span>
+              <span class="flex-1 text-[17px] leading-snug line-through">{{ item().name }}</span>
             } @else {
               <span class="min-w-0 flex-1">
                 <span class="block text-[17px] leading-snug">{{ item().name }}</span>
@@ -181,7 +178,7 @@ const TRASH_ICON_PATH =
           </button>
           <button
             type="button"
-            class="grid size-14 shrink-0 place-items-center text-ink-muted"
+            class="grid size-14 shrink-0 place-items-center text-white/85"
             [attr.aria-label]="'item.edit' | transloco: { name: item().name }"
             (click)="startEditing()"
           >
