@@ -238,5 +238,13 @@
     "notAllowed": "Bitte erlaube holmal den Zugriff aufs Mikrofon.",
     "noSpeech": "Ich habe nichts verstanden. Versuch es noch einmal.",
     "unavailable": "Spracheingabe ist gerade nicht verfügbar. Du kannst auch das Mikrofon der Tastatur nutzen."
+  },
+  "push": {
+    "label": "Benachrichtigungen",
+    "hint": "Wenn jemand Artikel auf die Liste setzt.",
+    "needsInstall": "Nur in der App: Füge holmal erst über „Teilen → Zum Home-Bildschirm“ hinzu.",
+    "blocked": "Blockiert. Erlaube sie in den Einstellungen deines Geräts.",
+    "unsupported": "Auf diesem Gerät nicht möglich.",
+    "failed": "Hat nicht geklappt. Versuch es noch einmal."
   }
 }

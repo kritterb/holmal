@@ -520,6 +520,13 @@
       "verify_jwt": false,
       "import_map": "./functions/alexa/deno.json",
       "entrypoint": "./functions/alexa/index.ts"
+    },
+    // Called by pg_cron, which cannot send a Supabase JWT. The database checks a shared secret.
+    "notify-new-items": {
+      "enabled": true,
+      "verify_jwt": false,
+      "import_map": "./functions/notify-new-items/deno.json",
+      "entrypoint": "./functions/notify-new-items/index.ts"
     }
   }
 }

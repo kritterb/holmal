@@ -6,6 +6,7 @@ import { SignOut } from '../../../core/auth/sign-out';
 import { ChangePasswordForm } from '../../auth/components/change-password-form';
 import { HouseholdStore } from '../household-store';
 import { MemberList } from './member-list';
+import { NotificationSwitch } from './notification-switch';
 
 const COPIED_HINT_DURATION_MS = 2000;
 
@@ -16,7 +17,7 @@ const COPIED_HINT_DURATION_MS = 2000;
  */
 @Component({
   selector: 'app-household-menu',
-  imports: [ChangePasswordForm, MemberList, RouterLink, TranslocoPipe],
+  imports: [ChangePasswordForm, MemberList, NotificationSwitch, RouterLink, TranslocoPipe],
   template: `
     <button
       type="button"
@@ -91,6 +92,8 @@ const COPIED_HINT_DURATION_MS = 2000;
           </div>
 
           <app-member-list class="block border-t border-line pt-3" />
+
+          <app-notification-switch class="block border-t border-line pt-3" />
 
           <a
             routerLink="/alexa"
