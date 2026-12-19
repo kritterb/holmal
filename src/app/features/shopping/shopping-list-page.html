@@ -113,6 +113,7 @@
         class="mr-4 mb-3 justify-end"
         [canListen]="speech.isSupported"
         [isListening]="speech.isListening()"
+        [isHidden]="!areQuickButtonsShowing() && !speech.isListening()"
         (addRequested)="focusAddInput()"
         (listenToggled)="toggleListening()"
       />

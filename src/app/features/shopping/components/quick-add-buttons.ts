@@ -3,7 +3,8 @@ import { TranslocoPipe } from '@jsverse/transloco';
 
 /**
  * Round buttons at the bottom right, within reach of the thumb: "+" jumps into the
- * input at the top, the microphone starts listening right away.
+ * input at the top, the microphone starts listening right away. They slide away
+ * while scrolling down (see hide-on-scroll.ts).
  */
 @Component({
   selector: 'app-quick-add-buttons',
@@ -55,11 +56,19 @@ import { TranslocoPipe } from '@jsverse/transloco';
       </svg>
     </button>
   `,
-  host: { class: 'flex gap-3' },
+  host: {
+    class: 'flex gap-3 transition duration-200 ease-out',
+    '[class.translate-y-24]': 'isHidden()',
+    '[class.opacity-0]': 'isHidden()',
+    // Hidden buttons must not be tapped or focused.
+    '[attr.inert]': "isHidden() ? '' : null",
+  },
 })
 export class QuickAddButtons {
   readonly canListen = input(false);
   readonly isListening = input(false);
+  /** Slid out of view, e.g. while scrolling down. */
+  readonly isHidden = input(false);
 
   readonly addRequested = output();
   readonly listenToggled = output();

@@ -9,6 +9,7 @@ import { AddItemBar } from './components/add-item-bar';
 import { DoneSection } from './components/done-section';
 import { DragSelect, DragSelectChange } from './components/drag-select';
 import { ItemRow } from './components/item-row';
+import { shouldShowWhileScrolling } from './components/hide-on-scroll';
 import { QuickAddButtons } from './components/quick-add-buttons';
 import { UndoToast } from './components/undo-toast';
 import { ShoppingItem } from './shopping-item';
@@ -52,6 +53,7 @@ const TOAST_KEY_BY_OUTCOME: Record<AddOutcome, string> = {
     UndoToast,
   ],
   templateUrl: './shopping-list-page.html',
+  host: { '(window:scroll)': 'updateQuickButtons()' },
 })
 export class ShoppingListPage {
   protected readonly store = inject(ShoppingListStore);
@@ -63,6 +65,9 @@ export class ShoppingListPage {
   protected readonly itemInput = inject(ItemInput);
   protected readonly speech = inject(SpeechRecognizer);
   private readonly addBar = viewChild(AddItemBar);
+  /** The floating buttons at the bottom; they slide away while scrolling down. */
+  protected readonly areQuickButtonsShowing = signal(true);
+  private lastScrollTop = 0;
 
   protected readonly newItemText = signal('');
   protected readonly suggestions = computed(() => this.store.suggestionsFor(this.newItemText()));
@@ -107,6 +112,16 @@ export class ShoppingListPage {
     this.store.syncFailed
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.showToast(this.transloco.translate('toast.syncFailed'), false));
+  }
+
+  protected updateQuickButtons(): void {
+    const root = this.document.documentElement;
+    const top = root.scrollTop;
+    const maxTop = root.scrollHeight - root.clientHeight;
+    this.areQuickButtonsShowing.update((isShowing) =>
+      shouldShowWhileScrolling(this.lastScrollTop, { top, maxTop }, isShowing),
+    );
+    this.lastScrollTop = top;
   }
 
   /** The floating "+" at the bottom: jump into the input at the top (opens the keyboard). */
