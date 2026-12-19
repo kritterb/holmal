@@ -1,21 +1,21 @@
-import { Component, computed, DOCUMENT, effect, inject, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, computed, DOCUMENT, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { joinNames } from '../../shared/join-names';
 import { HouseholdMenu } from '../household/components/household-menu';
 import { HouseholdMembersStore } from '../household/household-members-store';
 import { HouseholdStore } from '../household/household-store';
-import { AddItemBar } from './components/add-item-bar';
 import { DoneSection } from './components/done-section';
 import { DragSelect, DragSelectChange } from './components/drag-select';
 import { ItemRow } from './components/item-row';
 import { shouldShowWhileScrolling } from './components/hide-on-scroll';
-import { QuickAddButtons } from './components/quick-add-buttons';
+import { ItemComposer } from './components/item-composer';
 import { UndoToast } from './components/undo-toast';
 import { ShoppingItem } from './shopping-item';
 import { AddOutcome, AddResult, ShoppingListStore } from './shopping-list-store';
 import { ItemInput } from './item-input';
-import { SpeechProblem, SpeechRecognizer } from '../../core/speech/speech-recognizer';
+import { SpeechProblem } from '../../core/speech/speech-recognizer';
+import { KeyboardInset } from '../../core/layout/keyboard-inset';
 
 interface Toast {
   message: string;
@@ -43,12 +43,11 @@ const TOAST_KEY_BY_OUTCOME: Record<AddOutcome, string> = {
 @Component({
   selector: 'app-shopping-list-page',
   imports: [
-    AddItemBar,
     DoneSection,
     DragSelect,
     HouseholdMenu,
+    ItemComposer,
     ItemRow,
-    QuickAddButtons,
     TranslocoPipe,
     UndoToast,
   ],
@@ -63,8 +62,6 @@ export class ShoppingListPage {
   private readonly transloco = inject(TranslocoService);
   private readonly document = inject(DOCUMENT);
   protected readonly itemInput = inject(ItemInput);
-  protected readonly speech = inject(SpeechRecognizer);
-  private readonly addBar = viewChild(AddItemBar);
   /** The floating buttons at the bottom; they slide away while scrolling down. */
   protected readonly areQuickButtonsShowing = signal(true);
   private lastScrollTop = 0;
@@ -72,10 +69,6 @@ export class ShoppingListPage {
   protected readonly newItemText = signal('');
   protected readonly suggestions = computed(() => this.store.suggestionsFor(this.newItemText()));
   protected readonly toast = signal<Toast | null>(null);
-  /** The keyboard is open for the add field; it would cover a toast at the bottom. */
-  protected readonly isTyping = signal(false);
-  protected readonly toastBelowInput = computed(() => (this.isTyping() ? this.toast() : null));
-  protected readonly toastAtBottom = computed(() => (this.isTyping() ? null : this.toast()));
 
   /** Selection mode: pick several items, then check them off or delete them together. */
   protected readonly isSelecting = signal(false);
@@ -95,6 +88,8 @@ export class ShoppingListPage {
   private toastTimer?: ReturnType<typeof setTimeout>;
 
   constructor() {
+    inject(KeyboardInset).watch(inject(DestroyRef));
+
     effect(() => {
       const list = this.activeList();
       if (list) {
@@ -122,16 +117,6 @@ export class ShoppingListPage {
       shouldShowWhileScrolling(this.lastScrollTop, { top, maxTop }, isShowing),
     );
     this.lastScrollTop = top;
-  }
-
-  /** The floating "+" at the bottom: jump into the input at the top (opens the keyboard). */
-  protected focusAddInput(): void {
-    this.addBar()?.focusInput();
-  }
-
-  /** The floating microphone at the bottom. */
-  protected toggleListening(): void {
-    void this.addBar()?.toggleListening();
   }
 
   protected addTypedItems(text: string): void {
