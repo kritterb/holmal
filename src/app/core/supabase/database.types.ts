@@ -214,6 +214,7 @@ export type Database = {
           is_done: boolean;
           list_id: string;
           listed_at: string;
+          listed_by: string | null;
           name: string;
           updated_at: string;
         };
@@ -227,6 +228,7 @@ export type Database = {
           is_done?: boolean;
           list_id: string;
           listed_at?: string;
+          listed_by?: string | null;
           name: string;
           updated_at?: string;
         };
@@ -239,6 +241,7 @@ export type Database = {
           is_done?: boolean;
           list_id?: string;
           listed_at?: string;
+          listed_by?: string | null;
           name?: string;
           updated_at?: string;
         };
@@ -323,7 +326,24 @@ export type Database = {
         Args: { first_list_name: string; household_name: string };
         Returns: string;
       };
+      claim_item_notifications: {
+        Args: { secret: string };
+        Returns: {
+          auth_key: string;
+          endpoint: string;
+          item_count: number;
+          item_names: string[];
+          language: string;
+          p256dh: string;
+          sender: string;
+        }[];
+      };
       delete_meal: { Args: { target_meal_id: string }; Returns: undefined };
+      delete_push_subscription: { Args: { endpoint: string }; Returns: undefined };
+      forget_push_subscriptions: {
+        Args: { endpoints: string[]; secret: string };
+        Returns: undefined;
+      };
       join_household: { Args: { invite_code: string }; Returns: string };
       list_household_members: {
         Args: { target_household_id: string };
@@ -336,6 +356,10 @@ export type Database = {
         }[];
       };
       mark_list_seen: { Args: { target_list_id: string }; Returns: string };
+      save_push_subscription: {
+        Args: { auth_key: string; endpoint: string; language?: string; p256dh: string };
+        Returns: undefined;
+      };
       register_ai_request: {
         Args: { target_household_id: string };
         Returns: boolean;

@@ -3,6 +3,9 @@ import { environment } from '../../../environments/environment';
 import { AuthService } from '../auth/auth-service';
 import { MockAuthService } from '../auth/mock-auth-service';
 import { SupabaseAuthService } from '../auth/supabase-auth-service';
+import { MockPushSubscriptionRepository } from '../push/mock-push-subscription-repository';
+import { PushSubscriptionRepository } from '../push/push-subscription-repository';
+import { SupabasePushSubscriptionRepository } from '../push/supabase-push-subscription-repository';
 import { createSupabaseClient, SUPABASE_CLIENT } from '../supabase/supabase-client';
 import { HouseholdRepository } from '../../features/household/data/household-repository';
 import { MockHouseholdRepository } from '../../features/household/data/mock-household-repository';
@@ -39,6 +42,7 @@ export function provideData(): Provider[] {
       { provide: MealRepository, useClass: MockMealRepository },
       { provide: MealSuggestionRepository, useClass: MockMealSuggestionRepository },
       { provide: ItemUnderstandingRepository, useClass: MockItemUnderstandingRepository },
+      { provide: PushSubscriptionRepository, useClass: MockPushSubscriptionRepository },
     ];
   }
 
@@ -51,5 +55,6 @@ export function provideData(): Provider[] {
     { provide: MealRepository, useClass: SupabaseMealRepository },
     { provide: MealSuggestionRepository, useClass: SupabaseMealSuggestionRepository },
     { provide: ItemUnderstandingRepository, useClass: SupabaseItemUnderstandingRepository },
+    { provide: PushSubscriptionRepository, useClass: SupabasePushSubscriptionRepository },
   ];
 }

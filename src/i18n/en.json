@@ -238,5 +238,13 @@
     "notAllowed": "Please allow holmal to use the microphone.",
     "noSpeech": "I didn't catch that. Please try again.",
     "unavailable": "Voice input isn't available right now. You can also use the keyboard's microphone."
+  },
+  "push": {
+    "label": "Notifications",
+    "hint": "When someone puts items on the list.",
+    "needsInstall": "Only in the app: first add holmal via “Share → Add to Home Screen”.",
+    "blocked": "Blocked. Allow them in your device settings.",
+    "unsupported": "Not possible on this device.",
+    "failed": "That didn't work. Please try again."
   }
 }

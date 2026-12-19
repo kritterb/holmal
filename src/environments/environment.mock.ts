@@ -4,4 +4,5 @@ import { Environment } from './environment.model';
 export const environment: Environment = {
   dataSource: 'mock',
   supabase: null,
+  vapidPublicKey: null,
 };
