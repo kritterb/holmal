@@ -1,4 +1,4 @@
-import { Component, computed, DOCUMENT, effect, inject, signal } from '@angular/core';
+import { Component, computed, DOCUMENT, effect, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { joinNames } from '../../shared/join-names';
@@ -9,11 +9,12 @@ import { AddItemBar } from './components/add-item-bar';
 import { DoneSection } from './components/done-section';
 import { DragSelect, DragSelectChange } from './components/drag-select';
 import { ItemRow } from './components/item-row';
+import { QuickAddButtons } from './components/quick-add-buttons';
 import { UndoToast } from './components/undo-toast';
 import { ShoppingItem } from './shopping-item';
 import { AddOutcome, AddResult, ShoppingListStore } from './shopping-list-store';
 import { ItemInput } from './item-input';
-import { SpeechProblem } from '../../core/speech/speech-recognizer';
+import { SpeechProblem, SpeechRecognizer } from '../../core/speech/speech-recognizer';
 
 interface Toast {
   message: string;
@@ -40,7 +41,16 @@ const TOAST_KEY_BY_OUTCOME: Record<AddOutcome, string> = {
  */
 @Component({
   selector: 'app-shopping-list-page',
-  imports: [AddItemBar, DoneSection, DragSelect, HouseholdMenu, ItemRow, TranslocoPipe, UndoToast],
+  imports: [
+    AddItemBar,
+    DoneSection,
+    DragSelect,
+    HouseholdMenu,
+    ItemRow,
+    QuickAddButtons,
+    TranslocoPipe,
+    UndoToast,
+  ],
   templateUrl: './shopping-list-page.html',
 })
 export class ShoppingListPage {
@@ -51,6 +61,8 @@ export class ShoppingListPage {
   private readonly transloco = inject(TranslocoService);
   private readonly document = inject(DOCUMENT);
   protected readonly itemInput = inject(ItemInput);
+  protected readonly speech = inject(SpeechRecognizer);
+  private readonly addBar = viewChild(AddItemBar);
 
   protected readonly newItemText = signal('');
   protected readonly suggestions = computed(() => this.store.suggestionsFor(this.newItemText()));
@@ -95,6 +107,16 @@ export class ShoppingListPage {
     this.store.syncFailed
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.showToast(this.transloco.translate('toast.syncFailed'), false));
+  }
+
+  /** The floating "+" at the bottom: jump into the input at the top (opens the keyboard). */
+  protected focusAddInput(): void {
+    this.addBar()?.focusInput();
+  }
+
+  /** The floating microphone at the bottom. */
+  protected toggleListening(): void {
+    void this.addBar()?.toggleListening();
   }
 
   protected addTypedItems(text: string): void {

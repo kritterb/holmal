@@ -19,7 +19,7 @@ import {
  * Input at the top of the list, like in Bring!: new items appear right below it,
  * and the keyboard never covers it. Suggestions appear below it while typing.
  * The keyboard stays open after adding, so several items can be entered in a row.
- * Where the browser supports it, a microphone lets you say several items at once.
+ * The floating buttons at the bottom (QuickAddButtons) focus it or start listening.
  */
 @Component({
   selector: 'app-add-item-bar',
@@ -39,36 +39,6 @@ import {
           [readOnly]="speech.isListening() || isUnderstanding()"
           (input)="text.set(textInput.value)"
         />
-        @if (speech.isSupported) {
-          <button
-            type="button"
-            class="grid size-12 shrink-0 place-items-center rounded-full transition-colors"
-            [class.bg-surface]="!speech.isListening()"
-            [class.bg-danger-strong]="speech.isListening()"
-            [class.text-white]="speech.isListening()"
-            [class.animate-pulse]="speech.isListening()"
-            [attr.aria-label]="
-              (speech.isListening() ? 'addItem.stopListening' : 'addItem.speak') | transloco
-            "
-            [attr.aria-pressed]="speech.isListening()"
-            (click)="toggleListening()"
-          >
-            <svg
-              class="size-6"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              aria-hidden="true"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm6-3a6 6 0 0 1-12 0m6 6v3"
-              />
-            </svg>
-          </button>
-        }
         <button
           type="submit"
           class="grid size-12 shrink-0 place-items-center rounded-full bg-accent text-accent-ink transition-colors disabled:bg-surface-raised disabled:text-ink-muted"
@@ -144,7 +114,13 @@ export class AddItemBar {
     return this.isUnderstanding() ? 'addItem.understanding' : 'addItem.placeholder';
   });
 
-  protected async toggleListening(): Promise<void> {
+  /** Called by the floating buttons at the bottom (easy to reach with the thumb). */
+  focusInput(): void {
+    this.textInput().nativeElement.focus();
+  }
+
+  /** Starts or stops listening; what was said shows in the input while speaking. */
+  async toggleListening(): Promise<void> {
     if (this.speech.isListening()) {
       this.speech.stop();
       return;
